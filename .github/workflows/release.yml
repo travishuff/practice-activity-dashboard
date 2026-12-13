@@ -1,4 +1,4 @@
-name: Release installers
+name: Release
 
 on:
   push:
@@ -11,17 +11,26 @@ on:
 permissions:
   contents: read
 
+# A tag pushed by hand and a dispatch for the same tag must not race to
+# publish the same release.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     name: Build macOS installer
     # A manual run from a branch would publish a release named after the branch.
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: macos-latest
+    # Notarization normally takes minutes; without a limit a stuck submission
+    # holds the runner for GitHub's six-hour default.
+    timeout-minutes: 60
 
     steps:
       - uses: actions/checkout@v7
 
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - uses: actions/setup-node@v7
         with:
@@ -136,11 +145,16 @@ jobs:
           name: macos-installer
           path: out/release/v*/*
           if-no-files-found: error
+          # Only carries the files to the publish job, which attaches them to
+          # the GitHub Release. Kept briefly, as each release is ~400 MB of
+          # artifact storage.
+          retention-days: 3
 
   publish:
     name: Publish GitHub release
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write
 
@@ -168,3 +182,23 @@ jobs:
           else
             gh release create "$GITHUB_REF_NAME" "${assets[@]}" --verify-tag --generate-notes
           fi
+
+      # Installed copies find updates through update.electronjs.org, which reads
+      # GitHub Releases. Asking it what an older version would be offered checks
+      # the zip's name and the release's visibility end to end. The service
+      # caches GitHub for a few minutes, so this retries, and it only warns:
+      # the release itself is already published.
+      - name: Check the update feed offers this release
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          feed="https://update.electronjs.org/${GITHUB_REPOSITORY}/darwin-universal/0.0.1"
+          for _ in $(seq 1 20); do
+            offered="$(curl -sS "$feed" | jq -r '.url // empty' 2>/dev/null || true)"
+            if [[ "$offered" == *"/download/${TAG}/"* ]]; then
+              echo "The update feed offers $offered"
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "::warning::After 10 minutes the update feed still offers '${offered:-nothing}' instead of ${TAG}. Installed copies will not see this update until it does."

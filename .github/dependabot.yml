@@ -1,0 +1,26 @@
+version: 2
+
+updates:
+  # Action majors move to new runtimes (node20 → node24) and GitHub warns, then
+  # breaks, the old ones. This keeps the pins in all three workflows current,
+  # including the SHA-pinned third-party action.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+    labels: []
+
+  # One weekly PR for routine minor and patch updates. Majors (Electron above
+  # all) still arrive one per PR, because each can change the packaged app.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    labels: []
+    open-pull-requests-limit: 5

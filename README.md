@@ -152,8 +152,13 @@ pnpm package
 ```
 
 The first three run in CI on every push to `main` and every pull request,
-against Node 22 and Node 24. Installer packaging runs in the release workflow
-when a version tag is pushed.
+against Node 22 and Node 24, alongside
+[actionlint](https://github.com/rhysd/actionlint) on the workflow files. Every
+pull request is also packaged on a macOS runner by
+[`package.yml`](.github/workflows/package.yml), unsigned, so a build that
+would fail at release time fails before it merges. Signed, notarized
+installers are built only by the release workflow, from a version tag.
+Dependabot opens weekly pull requests for GitHub Actions and npm updates.
 
 ## Code signing
 

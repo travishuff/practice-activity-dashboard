@@ -18,6 +18,7 @@ jobs:
   verify:
     name: lint · typecheck · test (node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     strategy:
       # Report both legs; a failure on one version is useful information about
@@ -41,8 +42,9 @@ jobs:
 
       # Must precede setup-node so its pnpm cache lookup can find the binary.
       # Version comes from package.json "packageManager", so CI and local
-      # development cannot drift apart.
-      - uses: pnpm/action-setup@v6
+      # development cannot drift apart. Third-party, so pinned to a commit;
+      # Dependabot moves the pin.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - uses: actions/setup-node@v7
         with:
@@ -62,3 +64,21 @@ jobs:
 
       - name: Test
         run: pnpm test
+
+  # The release workflows run only after a merge, on a version tag, so a
+  # mistake in them otherwise surfaces as a half-finished release.
+  workflows:
+    name: actionlint
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Lint workflow files
+        env:
+          ACTIONLINT_VERSION: 1.7.12
+        run: |
+          set -euo pipefail
+          curl -sSfL "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" \
+            | tar -xz actionlint
+          ./actionlint -color
