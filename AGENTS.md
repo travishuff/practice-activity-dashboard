@@ -48,6 +48,18 @@ maximum   = max(minutes) over practiced days only
 
 Implemented in [`app/practice-metrics.ts`](app/practice-metrics.ts).
 
+The projection card at the bottom of the dashboard extends the same average:
+
+```
+projected = (sum of minutes over [day 1 .. today] + addedDays × hours × 60)
+            / (elapsed + addedDays)
+```
+
+`addedDays` is 0–30 and `hours` 0–8, clamped in `projectDailyAverage`. It
+uses the `average` population on purpose — with nothing added it equals the
+Average the dashboard already shows, and added days at 0 hours count as days
+off.
+
 ### Invariants
 
 - `practiced + off + remaining === 365`, always. Guaranteed structurally:
@@ -172,6 +184,10 @@ ticket clears the download.
   Keep the explicit paths in [`forge.config.cjs`](forge.config.cjs) and the
   `config/**/*.ts` inclusion in [`tsconfig.json`](tsconfig.json) in sync if
   these files move.
+- **Browser support:** the renderer only ever runs in the Chromium bundled
+  with the pinned Electron version. Use any web platform feature that
+  Chromium supports without fallbacks or polyfills; there is no other browser
+  to degrade for.
 - **Relative value imports between app modules need an explicit TypeScript
   extension (`.ts` or `.tsx`).** Tests run under
   `node --experimental-strip-types`, which does not do extensionless resolution.
