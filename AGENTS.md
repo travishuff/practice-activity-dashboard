@@ -190,10 +190,8 @@ Installed copies update through Electron's `autoUpdater` (Squirrel) against
 which serves this public repository's GitHub Releases. Things that look
 arbitrary but are load-bearing:
 
-- **Release asset names.** The service picks the macOS update by a name
-  matching `-darwin-universal.zip`, and the Windows one through the release's
-  `RELEASES` file, which names its `.nupkg`. `scripts/build-release.mjs` sets
-  those names; keep the Squirrel files' own names unchanged.
+- **The update zip's name.** The service picks the macOS update by a name
+  matching `-darwin-universal.zip`, which `scripts/build-release.mjs` sets.
 - **The feed always asks for `darwin-universal`.** That is the only Mac build
   shipped, so naming it avoids relying on the server's fallback from
   `darwin-arm64`.
@@ -205,7 +203,7 @@ arbitrary but are load-bearing:
   button, which is the whole of the background UI.
 - **Packaged builds only.** Development never sets a feed. The
   `--update-available=<version>` flag fakes a downloaded update in
-  development only. The installer smoke test also turns the updater off.
+  development only.
 - **Signing is a prerequisite.** Squirrel.Mac refuses an update whose
   signature does not match the installed app's, so an ad-hoc local build
   cannot update, and a release must keep the same Developer ID.
@@ -254,11 +252,9 @@ arbitrary but are load-bearing:
   and Node 24. CI sets `ELECTRON_SKIP_BINARY_DOWNLOAD=1`: the gates need
   Electron's bundled type definitions but never its platform binary, because
   nothing the tests import reaches `electron/`. Pull-request CI does not
-  package the app; the release workflow builds the macOS and Windows installers
-  on native runners when a version tag is pushed. Before upload, the Windows
-  runner silently installs the Setup EXE, launches the installed app with
-  `--installer-smoke-test`, verifies the first-time setup screen loads, and
-  uninstalls it. Keep that flag and `scripts/test-windows-installer.ps1` in sync.
+  package the app; the release workflow builds the macOS installer on a macOS
+  runner when a version tag is pushed. The app is macOS only: Windows builds
+  were dropped after 1.1.1, along with Squirrel and the Windows installer test.
 
 ## Invariants worth not breaking
 

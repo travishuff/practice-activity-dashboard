@@ -1,9 +1,6 @@
 import { app, Menu, type MenuItemConstructorOptions } from "electron";
 
-/**
- * Electron's default menu, plus the update commands: in the app menu on
- * macOS, and in a Help menu on Windows, where users look for them.
- */
+/** Electron's default macOS menu, plus the update commands in the app menu. */
 export function installAppMenu(updates: {
   automaticChecks: boolean;
   checkForUpdates: () => void;
@@ -19,36 +16,28 @@ export function installAppMenu(updates: {
     },
   ];
 
-  const template: MenuItemConstructorOptions[] = process.platform === "darwin"
-    ? [
-      {
-        label: app.name,
-        submenu: [
-          { role: "about" },
-          { type: "separator" },
-          ...updateItems,
-          { type: "separator" },
-          { role: "services" },
-          { type: "separator" },
-          { role: "hide" },
-          { role: "hideOthers" },
-          { role: "unhide" },
-          { type: "separator" },
-          { role: "quit" },
-        ],
-      },
-      { role: "fileMenu" },
-      { role: "editMenu" },
-      { role: "viewMenu" },
-      { role: "windowMenu" },
-    ]
-    : [
-      { role: "fileMenu" },
-      { role: "editMenu" },
-      { role: "viewMenu" },
-      { role: "windowMenu" },
-      { role: "help", submenu: updateItems },
-    ];
+  const template: MenuItemConstructorOptions[] = [
+    {
+      label: app.name,
+      submenu: [
+        { role: "about" },
+        { type: "separator" },
+        ...updateItems,
+        { type: "separator" },
+        { role: "services" },
+        { type: "separator" },
+        { role: "hide" },
+        { role: "hideOthers" },
+        { role: "unhide" },
+        { type: "separator" },
+        { role: "quit" },
+      ],
+    },
+    { role: "fileMenu" },
+    { role: "editMenu" },
+    { role: "viewMenu" },
+    { role: "windowMenu" },
+  ];
 
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }

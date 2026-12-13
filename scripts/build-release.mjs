@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFile, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
@@ -27,10 +27,7 @@ if (process.env.GITHUB_REF_NAME && process.env.GITHUB_REF_NAME !== `v${version}`
 
 // `installer` is what people download. `updates` are the files Electron's
 // auto-updater fetches through update.electronjs.org, which finds the macOS zip
-// by its `-darwin-universal.zip` name and the Windows package through the
-// RELEASES file. Squirrel's own files keep their names: RELEASES refers to the
-// .nupkg by name.
-const squirrelDirectory = path.join("out", "make", "squirrel.windows", "x64");
+// by its `-darwin-universal.zip` name.
 const targets = {
   mac: {
     buildScript: "make:mac",
@@ -50,43 +47,16 @@ const targets = {
       assetName: `Practice-Activity-v${version}-darwin-universal.zip`,
     }],
   },
-  win: {
-    buildScript: "make:win",
-    installer: {
-      source: path.join(squirrelDirectory, "Practice Activity Setup.exe"),
-      assetName: `Practice-Activity-v${version}-Windows-x64-Setup.exe`,
-    },
-    updates: async () => {
-      const files = await readdir(path.join(repositoryRoot, squirrelDirectory));
-      const packages = files.filter(name => name.endsWith(`-${version}-full.nupkg`));
-      if (packages.length !== 1) {
-        throw new Error(`Expected one ${version} full .nupkg, found ${packages.length}`);
-      }
-      return ["RELEASES", packages[0]].map(name => ({
-        source: path.join(squirrelDirectory, name),
-        assetName: name,
-      }));
-    },
-  },
 };
 
 const releaseTarget = targets[target];
 if (!releaseTarget) {
-  throw new Error("Choose a release target: mac or win");
+  throw new Error("Choose a release target: mac");
 }
 
-const buildCommand = process.platform === "win32"
-  ? {
-    command: "cmd.exe",
-    args: ["/d", "/s", "/c", "pnpm.cmd", releaseTarget.buildScript],
-  }
-  : {
-    command: "pnpm",
-    args: [releaseTarget.buildScript],
-  };
 const build = spawnSync(
-  buildCommand.command,
-  buildCommand.args,
+  "pnpm",
+  [releaseTarget.buildScript],
   { cwd: repositoryRoot, stdio: "inherit" },
 );
 
@@ -109,8 +79,8 @@ for (const asset of assets) {
   console.log(destination);
 }
 
-// People verify the installer by hand; the update files carry their own
-// integrity checks (code signature, RELEASES hashes).
+// People verify the installer by hand; the update zip is checked by its code
+// signature, which Squirrel.Mac matches against the installed app.
 const installerPath = path.join(releaseDirectory, releaseTarget.installer.assetName);
 const digest = createHash("sha256")
   .update(await readFile(installerPath))

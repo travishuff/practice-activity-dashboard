@@ -4,17 +4,12 @@
 /**
  * update.electronjs.org serves updates for public GitHub repositories from
  * their GitHub Releases. It picks the macOS asset by a `-darwin-universal.zip`
- * name and the Windows one from the release's Squirrel RELEASES file, which is
- * why scripts/build-release.mjs names and uploads them the way it does.
+ * name, which is why scripts/build-release.mjs names the zip the way it does.
  */
 export const UPDATE_SERVER = "https://update.electronjs.org";
 export const UPDATE_REPOSITORY = "travishuff/practice-activity-dashboard";
 
-/**
- * The first check waits this long after launch. Squirrel.Windows holds a lock
- * on the app for a few seconds after an install, and checks fail until it
- * lets go.
- */
+/** The first check waits this long, so it stays out of the way of startup. */
 export const UPDATE_CHECK_DELAY_MS = 10_000;
 export const UPDATE_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1_000;
 
@@ -24,16 +19,12 @@ export const DEV_UPDATE_FLAG = "--update-available=";
 /**
  * The feed for this platform, or null where there are no updates.
  *
- * macOS ships one universal build, so every Mac asks for it by name rather
- * than relying on the server's fallback from `darwin-arm64`. Windows ships
- * x64 only, which is also what an x64 build reports on an ARM PC.
+ * Only macOS is shipped, as one universal build, so every Mac asks for it by
+ * name rather than relying on the server's fallback from `darwin-arm64`.
  */
-export function updateFeedUrl(platform: string, arch: string, version: string) {
+export function updateFeedUrl(platform: string, version: string) {
   if (platform === "darwin") {
     return `${UPDATE_SERVER}/${UPDATE_REPOSITORY}/darwin-universal/${version}`;
-  }
-  if (platform === "win32" && arch === "x64") {
-    return `${UPDATE_SERVER}/${UPDATE_REPOSITORY}/win32-x64/${version}`;
   }
   return null;
 }

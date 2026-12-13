@@ -13,23 +13,10 @@ permissions:
 
 jobs:
   build:
-    name: Build ${{ matrix.label }} installer
+    name: Build macOS installer
     # A manual run from a branch would publish a release named after the branch.
     if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: ${{ matrix.os }}
-
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - label: macOS
-            os: macos-latest
-            command: pnpm release:mac
-            artifact: macos-installer
-          - label: Windows
-            os: windows-latest
-            command: pnpm release:win
-            artifact: windows-installer
+    runs-on: macos-latest
 
     steps:
       - uses: actions/checkout@v7
@@ -45,7 +32,6 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Check signing secrets are present
-        if: matrix.label == 'macOS'
         env:
           MACOS_CERTIFICATE_P12: ${{ secrets.MACOS_CERTIFICATE_P12 }}
           MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
@@ -68,7 +54,6 @@ jobs:
           [ -z "$missing" ] || exit 1
 
       - name: Import Developer ID certificate
-        if: matrix.label == 'macOS'
         env:
           MACOS_CERTIFICATE_P12: ${{ secrets.MACOS_CERTIFICATE_P12 }}
           MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
@@ -94,7 +79,6 @@ jobs:
           security find-identity -v -p codesigning "$keychain"
 
       - name: Write App Store Connect API key
-        if: matrix.label == 'macOS'
         env:
           APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
         run: |
@@ -104,14 +88,13 @@ jobs:
 
       - name: Build release artifacts
         env:
-          APPLE_SIGNING_IDENTITY: ${{ matrix.label == 'macOS' && secrets.APPLE_SIGNING_IDENTITY || '' }}
-          APPLE_API_KEY: ${{ matrix.label == 'macOS' && format('{0}/api-key.p8', runner.temp) || '' }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_API_KEY: ${{ runner.temp }}/api-key.p8
           APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
           APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
-        run: ${{ matrix.command }}
+        run: pnpm release:mac
 
       - name: Verify the macOS installer and update are signed, notarized and stapled
-        if: matrix.label == 'macOS'
         run: |
           set -euo pipefail
           installer="$(find out/release -name '*-macOS-universal.dmg' -print -quit)"
@@ -142,31 +125,15 @@ jobs:
           xcrun stapler validate "$update_app"
 
       - name: Remove signing credentials
-        if: matrix.label == 'macOS' && always()
+        if: always()
         run: |
           rm -f "$RUNNER_TEMP/api-key.p8"
           security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true
 
-      - name: Test Windows installer end to end
-        if: matrix.label == 'Windows'
-        shell: pwsh
-        run: |
-          $installers = @(
-            Get-ChildItem `
-              -Path "out/release" `
-              -Filter "*-Windows-x64-Setup.exe" `
-              -File `
-              -Recurse
-          )
-          if ($installers.Count -ne 1) {
-            throw "Expected one Windows installer, found $($installers.Count)"
-          }
-          ./scripts/test-windows-installer.ps1 -InstallerPath $installers[0].FullName
-
       - name: Upload release artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ matrix.artifact }}
+          name: macos-installer
           path: out/release/v*/*
           if-no-files-found: error
 

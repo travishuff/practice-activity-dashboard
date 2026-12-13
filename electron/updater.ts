@@ -126,7 +126,6 @@ function listenForUpdates() {
  */
 export async function startUpdater(options: {
   getWindow: () => BrowserWindow | null;
-  enabled: boolean;
 }) {
   getWindow = options.getWindow;
   automaticChecks = (await readUpdatePreferences()).automaticChecks;
@@ -136,15 +135,14 @@ export async function startUpdater(options: {
     return;
   }
 
-  const url = options.enabled && app.isPackaged
-    ? updateFeedUrl(process.platform, process.arch, app.getVersion())
+  const url = app.isPackaged
+    ? updateFeedUrl(process.platform, app.getVersion())
     : null;
   if (!url) return;
 
   try {
     autoUpdater.setFeedURL({ url });
   } catch (error) {
-    // Squirrel.Windows throws here when the app was not installed by Setup.
     console.error("Updates are unavailable", error);
     return;
   }

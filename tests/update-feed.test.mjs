@@ -9,17 +9,12 @@ import {
 
 test("every Mac asks for the universal build", () => {
   const expected = "https://update.electronjs.org/travishuff/practice-activity-dashboard/darwin-universal/1.2.0";
-  assert.equal(updateFeedUrl("darwin", "arm64", "1.2.0"), expected);
-  assert.equal(updateFeedUrl("darwin", "x64", "1.2.0"), expected);
+  assert.equal(updateFeedUrl("darwin", "1.2.0"), expected);
 });
 
-test("Windows updates only the x64 build it ships", () => {
-  assert.equal(
-    updateFeedUrl("win32", "x64", "1.2.0"),
-    "https://update.electronjs.org/travishuff/practice-activity-dashboard/win32-x64/1.2.0",
-  );
-  assert.equal(updateFeedUrl("win32", "arm64", "1.2.0"), null);
-  assert.equal(updateFeedUrl("linux", "x64", "1.2.0"), null);
+test("other platforms are not shipped, so they get no feed", () => {
+  assert.equal(updateFeedUrl("win32", "1.2.0"), null);
+  assert.equal(updateFeedUrl("linux", "1.2.0"), null);
 });
 
 test("release names become bare versions", () => {

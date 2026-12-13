@@ -6,10 +6,9 @@
 
 [**Download Practice Activity v1.2.0 for macOS (.dmg) →**](https://github.com/travishuff/practice-activity-dashboard/releases/download/v1.2.0/Practice-Activity-v1.2.0-macOS-universal.dmg)
 
-[**Download Practice Activity v1.2.0 for Windows (.exe) →**](https://github.com/travishuff/practice-activity-dashboard/releases/download/v1.2.0/Practice-Activity-v1.2.0-Windows-x64-Setup.exe)
-
-The macOS installer works on both Apple Silicon and Intel Macs. The Windows
-installer works on 64-bit PCs. You can also
+The installer works on both Apple Silicon and Intel Macs. Practice Activity
+is macOS only; versions up to 1.1.1 also shipped a Windows installer, which is
+no longer built. You can also
 [view all releases](https://github.com/travishuff/practice-activity-dashboard/releases).
 
 Practice Activity is a desktop dashboard for the Mark Walker Practice Log.
@@ -30,31 +29,6 @@ opens without any security prompts or workarounds.
 The installed app includes its own runtime. End users do not need Node.js,
 pnpm, Terminal, or this source repository.
 
-## Install on Windows
-
-The release artifact is a 64-bit Windows Setup executable. This development
-build is unsigned, so Microsoft Defender SmartScreen may show a warning the
-first time it is opened.
-
-1. Open the
-   [GitHub Releases page](https://github.com/travishuff/practice-activity-dashboard/releases)
-   and download `Practice-Activity-v<version>-Windows-x64-Setup.exe`.
-2. Open the downloaded Setup executable.
-3. If Microsoft Defender SmartScreen says it prevented an unrecognized app
-   from starting:
-
-   - Click **More info**.
-   - Confirm the publisher is **Unknown publisher** and that you downloaded the
-     installer from this repository.
-   - Click **Run anyway**.
-
-4. Wait for installation to finish. Practice Activity should open
-   automatically; if it does not, open it from the **Start** menu.
-5. Follow the first-run instructions to **share and connect the Practice Log**.
-
-The installed app includes its own runtime. End users do not need Node.js,
-pnpm, PowerShell, or this source repository.
-
 ## Updates
 
 Practice Activity keeps itself up to date. It checks for a new version shortly
@@ -65,7 +39,7 @@ the top of the dashboard. Click it to see what changed, then choose
 open the app.
 
 To check right away, choose **Check for Updates…** from the **Practice
-Activity** menu on macOS or the **Help** menu on Windows. Turn off **Check for
+Activity** menu. Turn off **Check for
 Updates Automatically** in the same menu to stop the background checks.
 
 Versions before 1.3.0 have no updater, so install 1.3.0 or later by hand once.
@@ -214,8 +188,6 @@ exported `.p12`), `MACOS_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`,
 temporary keychain, verifies the finished installer with `stapler validate` and
 `spctl --assess`, and deletes the credentials afterwards.
 
-Windows installers are not yet signed; SmartScreen may still warn on first run.
-
 ## Build installers locally
 
 ### macOS
@@ -238,22 +210,11 @@ For a faster architecture-specific local build:
 pnpm make
 ```
 
-### Windows
-
-Build an unsigned 64-bit Setup executable on Windows:
-
-```bash
-pnpm make:win
-```
-
-Squirrel writes the installer and its supporting package files under
-`out/make/squirrel.windows/x64/`.
-
 ## Release versioning
 
-Every published version includes a macOS DMG and a 64-bit Windows Setup
-executable. Releases use [Semantic Versioning](https://semver.org/) from
-`package.json` and matching Git tags such as `v1.2.0`:
+Every published version includes a universal macOS DMG. Releases use
+[Semantic Versioning](https://semver.org/) from `package.json` and matching
+Git tags such as `v1.2.0`:
 
 - patch (`0.1.1`) for fixes that do not change expected behavior
 - minor (`0.2.0`) for new backward-compatible features
@@ -275,21 +236,18 @@ git tag v<version>
 git push origin v<version>
 ```
 
-The release workflow builds on native macOS and Windows runners, creates the
-GitHub Release, and uploads both installers plus their SHA-256 checksum files.
-It rejects a tag that does not match the version in `package.json`. Before a
-Windows installer can be uploaded, the workflow installs it silently, launches
-the installed dashboard, verifies that first-time setup renders, uninstalls the
-app, and checks that its registration and shortcuts were removed.
+The release workflow builds on a macOS runner, signs and notarizes the app,
+verifies the disk image with Gatekeeper, creates the GitHub Release, and
+uploads the DMG plus its SHA-256 checksum file. It rejects a tag that does not
+match the version in `package.json`.
 
-To prepare the same versioned artifacts locally, use `pnpm release:mac` on
-macOS or `pnpm release:win` on Windows. They are written under
+To prepare the same versioned artifacts locally, use `pnpm release:mac`. They
+are written under
 `out/release/v<version>/`; everything under `out/` is generated and is not
 committed to Git.
 
-Each release also carries the files the in-app updater downloads: a
-`-darwin-universal.zip` of the notarized app, and the Windows `RELEASES` file
-with its `.nupkg`. Installed copies find them through
+Each release also carries the file the in-app updater downloads: a
+`-darwin-universal.zip` of the notarized app. Installed copies find it through
 [update.electronjs.org](https://github.com/electron/update.electronjs.org),
 which serves updates from this public repository's GitHub Releases. The release
 workflow checks the macOS zip the same way it checks the disk image.
