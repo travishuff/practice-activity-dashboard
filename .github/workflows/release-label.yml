@@ -1,0 +1,82 @@
+name: Release from label
+
+# Merging a pull request labeled "release: major", "release: minor" or
+# "release: patch" bumps the version on main, tags it, and starts the
+# "Release installers" workflow for that tag.
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Two labeled merges in quick succession must bump one after the other, or
+# both would compute the same next version.
+concurrency:
+  group: release-label
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: >-
+      github.event.pull_request.merged &&
+      (contains(github.event.pull_request.labels.*.name, 'release: major') ||
+       contains(github.event.pull_request.labels.*.name, 'release: minor') ||
+       contains(github.event.pull_request.labels.*.name, 'release: patch'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # push the version commit and tag
+      actions: write # start the release workflow
+
+    steps:
+      - name: Pick the release level
+        id: level
+        env:
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: |
+          set -euo pipefail
+          levels="$(jq -c '[.[] | select(startswith("release: ")) | ltrimstr("release: ")]' <<<"$LABELS")"
+          if [ "$(jq length <<<"$levels")" -ne 1 ]; then
+            echo "::error::Expected exactly one release label, found $levels"
+            exit 1
+          fi
+          echo "level=$(jq -r '.[0]' <<<"$levels")" >> "$GITHUB_OUTPUT"
+
+      # main, not the merge commit: a run that waited in the concurrency queue
+      # must bump on top of the release before it.
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Bump, commit and tag
+        id: bump
+        env:
+          LEVEL: ${{ steps.level.outputs.level }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          version="$(node scripts/bump-version.mjs "$LEVEL")"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Release v$version" -m "Version bump from the \"release: $LEVEL\" label on #$PR_NUMBER."
+          git tag "v$version"
+          # Atomic, so main never gets a version commit without its tag.
+          git push --atomic origin HEAD:main "refs/tags/v$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      # A tag pushed with GITHUB_TOKEN does not trigger other workflows, so the
+      # tag push above cannot start "Release installers" by itself. A
+      # workflow_dispatch is the documented exception.
+      - name: Start the release workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.bump.outputs.version }}
+        run: |
+          gh workflow run release.yml --ref "$TAG"
+          echo "Started the release workflow for $TAG" >> "$GITHUB_STEP_SUMMARY"

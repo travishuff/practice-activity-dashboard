@@ -168,6 +168,21 @@ needs its own ticket, which
 in a `postMake` hook. Both matter: the app ticket clears launch, the disk image
 ticket clears the download.
 
+## Releases
+
+A `release: patch|minor|major` label on a merged pull request cuts a release
+(see the README). Two parts of that look redundant and are not:
+
+- **`release-label.yml` starts `release.yml` with `gh workflow run` even though
+  it has just pushed a tag.** A tag pushed with `GITHUB_TOKEN` triggers no
+  workflows, so the tag push alone would build nothing. `workflow_dispatch`
+  is the documented exception. Keep the `workflow_dispatch` trigger in
+  `release.yml`, and its guard that the run is on a `v*` tag.
+- **`bump-version.mjs` throws when a file no longer contains the old
+  version.** Rewording one of those lines must break the release, not ship
+  an installer whose About text or download link still names the old version.
+  If the version gets spelled in a new file, add it to `FILES` in the script.
+
 ## Conventions
 
 - **The React rule sets are scoped to renderer files under `app/**`** in

@@ -237,8 +237,16 @@ executable. Releases use [Semantic Versioning](https://semver.org/) from
 - minor (`0.2.0`) for new backward-compatible features
 - major (`1.0.0`) for incompatible changes; `1.0.0` also marks the first stable release
 
-After setting the version in `package.json`, commit the change and push its
-matching tag:
+To release, add one of the labels `release: patch`, `release: minor` or
+`release: major` to a pull request before merging it. On merge,
+[`release-label.yml`](.github/workflows/release-label.yml) runs
+[`scripts/bump-version.mjs`](scripts/bump-version.mjs), which updates the
+version in `package.json`, `app/version.ts` and the README download links. It
+then commits the bump to `main`, tags it, and starts the release workflow.
+Pull requests without a release label release nothing.
+
+To release by hand instead, set the version in those three files, commit, and
+push the matching tag:
 
 ```bash
 git tag v<version>
