@@ -190,8 +190,9 @@ pnpm make
 
 ## Release versioning
 
-Every published version includes a universal macOS DMG. Releases use [Semantic Versioning](https://semver.org/) from
-`package.json` and matching Git tags such as `v1.2.0`:
+Every published version includes a universal macOS DMG. Releases use
+[Semantic Versioning](https://semver.org/) from `package.json` and matching
+Git tags such as `v1.2.0`:
 
 - patch (`0.1.1`) for fixes that do not change expected behavior
 - minor (`0.2.0`) for new backward-compatible features
