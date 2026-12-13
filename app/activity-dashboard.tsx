@@ -7,6 +7,7 @@ import {
   localCalendarDateKey,
 } from "./calendar-date";
 import { buildActivityView, practiceLevel } from "./activity-view.ts";
+import PracticeProjection from "./practice-projection.tsx";
 import { formatRefreshedAt } from "./refresh-status";
 import type { PracticePayload } from "./practice-sheet";
 import { practiceActivityTitle } from "./user-name";
@@ -210,6 +211,7 @@ export default function ActivityDashboard({
             <RangeChart values={[view.summary.streaks.minimum, view.summary.streaks.average, view.summary.streaks.maximum]} format={dayText} renderValue={value => <DayValue value={value} responsiveUnits />} labels={["Shortest", "Average", "Longest"]} />
           </article>
       </section>
+      <PracticeProjection summary={view.summary} />
       <footer>
         <span>{formatRefreshedAt(payload.checkedAt, payload.live)}</span>
         <small>Practice Activity v{APP_VERSION}</small>

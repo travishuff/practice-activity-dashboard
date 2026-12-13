@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { summarizePracticePeriod } from "../app/practice-metrics.ts";
+import { projectDailyAverage, summarizePracticePeriod } from "../app/practice-metrics.ts";
 
 // Day 1 of the log, and a fixed "today" ten days in, so every expectation below
 // is deterministic rather than a function of the wall clock.
@@ -120,4 +120,52 @@ test("the window is anchored on day 1, not on the first day carrying practice", 
   assert.equal(summary.elapsedDays, 10);
   assert.equal(summary.practiceDays, 1);
   assert.equal(summary.daysOff, 9);
+});
+
+// Fixture: 10 elapsed days carrying 180 minutes, so today's average is 0.3 h.
+test("a projection with nothing added equals the dashboard's current average", () => {
+  const summary = summarizePracticePeriod(fixture, at());
+  const projection = projectDailyAverage(summary, 0, 4);
+
+  assert.equal(projection.currentHours, summary.daily.average / 60);
+  assert.equal(projection.projectedHours, projection.currentHours);
+  assert.equal(projection.totalDays, 10);
+});
+
+test("added days of practice raise the average across the larger span", () => {
+  const projection = projectDailyAverage(summarizePracticePeriod(fixture, at()), 10, 2);
+
+  // (180 + 10 × 120) minutes over 20 days.
+  assert.equal(projection.projectedHours, 1.15);
+  assert.equal(projection.totalDays, 20);
+});
+
+test("added days at zero hours count as days off and lower the average", () => {
+  const projection = projectDailyAverage(summarizePracticePeriod(fixture, at()), 10, 0);
+
+  assert.equal(projection.projectedHours, 0.15);
+});
+
+test("projection inputs are held to the sliders' ranges", () => {
+  const summary = summarizePracticePeriod(fixture, at());
+
+  assert.deepEqual(
+    projectDailyAverage(summary, 99, 99),
+    projectDailyAverage(summary, 30, 8),
+  );
+  assert.deepEqual(
+    projectDailyAverage(summary, -5, -1),
+    projectDailyAverage(summary, 0, 0),
+  );
+});
+
+test("a period with no elapsed days projects without dividing by zero", () => {
+  const summary = summarizePracticePeriod([], at({ periodStart: "2026-03-01", today: "2026-02-01" }));
+
+  assert.deepEqual(projectDailyAverage(summary, 0, 3), {
+    currentHours: 0,
+    projectedHours: 0,
+    totalDays: 0,
+  });
+  assert.equal(projectDailyAverage(summary, 4, 3).projectedHours, 3);
 });

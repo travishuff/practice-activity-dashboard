@@ -103,6 +103,10 @@ denominators.
 Today counts as a day off until you log practice, so the average dips each
 morning and recovers when the sheet is updated.
 
+**Projected daily average**, at the bottom, answers "what if": choose up to 30
+more days and up to 8 hours per day, and it shows the average hours per day you
+would reach, starting from the same Average shown above.
+
 ## Development
 
 Requires Node.js 22.13 or newer. The pnpm version is pinned in `package.json`

@@ -119,3 +119,44 @@ export function summarizePracticePeriod(
     },
   };
 }
+
+export const PROJECTION_MAX_DAYS = 30;
+export const PROJECTION_MAX_HOURS = 8;
+
+export type PracticeProjection = {
+  /** Today's average, identical to `daily.average` but in hours. */
+  currentHours: number;
+  /** The average after adding the hypothetical days. */
+  projectedHours: number;
+  /** Days the projected average is spread across. */
+  totalDays: number;
+};
+
+/**
+ * What the daily average would become after `addedDays` more days of
+ * `hoursPerDay` practice each.
+ *
+ * Uses the same population as `daily.average`: every elapsed day, days off
+ * included, so with nothing added the projection equals the average the
+ * dashboard already shows. Added days at 0 hours count as days off and pull
+ * the average down, exactly as real ones would.
+ */
+export function projectDailyAverage(
+  summary: Pick<RollingPracticeSummary, "days" | "elapsedDays">,
+  addedDays: number,
+  hoursPerDay: number,
+): PracticeProjection {
+  const days = clamp(Math.round(addedDays) || 0, 0, PROJECTION_MAX_DAYS);
+  const hours = clamp(hoursPerDay || 0, 0, PROJECTION_MAX_HOURS);
+  const elapsedMinutes = summary.days.reduce(
+    (sum, day) => (day.elapsed ? sum + day.minutes : sum),
+    0,
+  );
+  const totalDays = summary.elapsedDays + days;
+
+  return {
+    currentHours: summary.elapsedDays ? elapsedMinutes / summary.elapsedDays / 60 : 0,
+    projectedHours: totalDays ? (elapsedMinutes + days * hours * 60) / totalDays / 60 : 0,
+    totalDays,
+  };
+}

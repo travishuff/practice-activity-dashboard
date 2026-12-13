@@ -48,6 +48,18 @@ maximum   = max(minutes) over practiced days only
 
 Implemented in [`app/practice-metrics.ts`](app/practice-metrics.ts).
 
+The projection card at the bottom of the dashboard extends the same average:
+
+```
+projected = (sum of minutes over [day 1 .. today] + addedDays × hours × 60)
+            / (elapsed + addedDays)
+```
+
+`addedDays` is 0–30 and `hours` 0–8, clamped in `projectDailyAverage`. It
+uses the `average` population on purpose — with nothing added it equals the
+Average the dashboard already shows, and added days at 0 hours count as days
+off.
+
 ### Invariants
 
 - `practiced + off + remaining === 365`, always. Guaranteed structurally:
