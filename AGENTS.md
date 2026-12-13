@@ -251,10 +251,23 @@ arbitrary but are load-bearing:
   push to `main` and every pull request, against Node 22 (the `engines` floor)
   and Node 24. CI sets `ELECTRON_SKIP_BINARY_DOWNLOAD=1`: the gates need
   Electron's bundled type definitions but never its platform binary, because
-  nothing the tests import reaches `electron/`. Pull-request CI does not
-  package the app; the release workflow builds the macOS installer on a macOS
-  runner when a version tag is pushed. The app is macOS only: Windows builds
-  were dropped after 1.1.1, along with Squirrel and the Windows installer test.
+  nothing the tests import reaches `electron/`. The same workflow runs
+  actionlint on `.github/workflows/`. Release workflows only run after a
+  merge, so a mistake in them would otherwise first show up mid-release.
+- **Every pull request is packaged** by
+  [`package.yml`](.github/workflows/package.yml): `pnpm release:mac` on a macOS
+  runner, ad-hoc signed, then a check of the artifact names and the universal
+  binary. A labeled merge bumps and tags the version *before* the release
+  build runs, so a packaging failure discovered only there leaves a tag with
+  no release. That is what happened to v1.2.0. The release workflow itself
+  builds the signed, notarized installer on a macOS runner. The app is macOS
+  only: Windows builds were dropped after 1.1.1, along with Squirrel and the
+  Windows installer test.
+- **Third-party actions are pinned to a commit SHA** (with the version in a
+  comment); `actions/*` use major tags. Dependabot
+  ([`.github/dependabot.yml`](.github/dependabot.yml)) moves both weekly. The
+  release workflow handles signing secrets, which is why the third-party pin
+  matters.
 
 ## Invariants worth not breaking
 

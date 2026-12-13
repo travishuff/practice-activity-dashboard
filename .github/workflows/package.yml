@@ -1,0 +1,72 @@
+name: Package
+
+# Builds the macOS release artifacts on every pull request, the same way the
+# release workflow does but ad-hoc signed. A packaging failure otherwise
+# appears only after a labeled merge has already bumped and tagged the
+# version, leaving a tag with no release (as happened to v1.2.0).
+
+on:
+  pull_request:
+    # Seven macOS minutes per push is wasted on a change that cannot affect
+    # the build. Free on a public repository, but not if it ever goes private.
+    paths-ignore:
+      - "**/*.md"
+      - "tests/**"
+      - ".github/dependabot.yml"
+      - ".github/workflows/ci.yml"
+      - ".github/workflows/release-label.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: package (macOS, unsigned)
+    runs-on: macos-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # No APPLE_SIGNING_IDENTITY, so forge.config.cjs ad-hoc signs and skips
+      # notarization. GITHUB_REF_NAME is cleared because build-release.mjs
+      # compares it with package.json, and on a pull request it is "N/merge",
+      # not a version tag.
+      - name: Build release artifacts
+        run: env -u GITHUB_REF_NAME pnpm release:mac
+
+      - name: Check the artifacts a release would publish
+        run: |
+          set -euo pipefail
+          version="$(node -p 'require("./package.json").version')"
+          dir="out/release/v${version}"
+          for asset in \
+            "Practice-Activity-v${version}-macOS-universal.dmg" \
+            "Practice-Activity-v${version}-macOS-universal.dmg.sha256" \
+            "Practice-Activity-v${version}-darwin-universal.zip"; do
+            [ -s "$dir/$asset" ] || { echo "::error::missing $asset"; exit 1; }
+          done
+
+          unzipped="$(mktemp -d)"
+          ditto -x -k "$dir/Practice-Activity-v${version}-darwin-universal.zip" "$unzipped"
+          app="$unzipped/Practice Activity.app"
+          codesign --verify --deep --strict "$app"
+          # Universal: the update zip serves both Apple Silicon and Intel Macs.
+          archs="$(lipo -archs "$app/Contents/MacOS/Practice Activity")"
+          [[ "$archs" == *x86_64* && "$archs" == *arm64* ]] \
+            || { echo "::error::expected a universal binary, got: $archs"; exit 1; }

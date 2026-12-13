@@ -2,7 +2,7 @@ name: Release from label
 
 # Merging a pull request labeled "release: major", "release: minor" or
 # "release: patch" bumps the version on main, tags it, and starts the
-# "Release installers" workflow for that tag.
+# "Release" workflow for that tag.
 
 on:
   pull_request:
@@ -71,7 +71,7 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
       # A tag pushed with GITHUB_TOKEN does not trigger other workflows, so the
-      # tag push above cannot start "Release installers" by itself. A
+      # tag push above cannot start "Release" by itself. A
       # workflow_dispatch is the documented exception.
       - name: Start the release workflow
         env:
