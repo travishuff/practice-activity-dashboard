@@ -4,6 +4,9 @@ on:
   push:
     tags:
       - "v*"
+  # Started on a tag by release-label.yml, whose tag push cannot trigger this
+  # workflow itself. Also lets a release be re-run by hand for an existing tag.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -11,6 +14,8 @@ permissions:
 jobs:
   build:
     name: Build ${{ matrix.label }} installer
+    # A manual run from a branch would publish a release named after the branch.
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ${{ matrix.os }}
 
     strategy:
