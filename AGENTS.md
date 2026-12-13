@@ -224,11 +224,9 @@ A `release: patch|minor|major` label on a merged pull request cuts a release
   and Node 24. CI sets `ELECTRON_SKIP_BINARY_DOWNLOAD=1`: the gates need
   Electron's bundled type definitions but never its platform binary, because
   nothing the tests import reaches `electron/`. Pull-request CI does not
-  package the app; the release workflow builds the macOS and Windows installers
-  on native runners when a version tag is pushed. Before upload, the Windows
-  runner silently installs the Setup EXE, launches the installed app with
-  `--installer-smoke-test`, verifies the first-time setup screen loads, and
-  uninstalls it. Keep that flag and `scripts/test-windows-installer.ps1` in sync.
+  package the app; the release workflow builds the macOS installer on a macOS
+  runner when a version tag is pushed. The app is macOS only: Windows builds
+  were dropped after 1.1.1, along with Squirrel and the Windows installer test.
 
 ## Invariants worth not breaking
 

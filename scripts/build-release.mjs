@@ -31,36 +31,16 @@ const targets = {
     source: path.join("out", "make", "Practice Activity.dmg"),
     assetName: `Practice-Activity-v${version}-macOS-universal.dmg`,
   },
-  win: {
-    buildScript: "make:win",
-    source: path.join(
-      "out",
-      "make",
-      "squirrel.windows",
-      "x64",
-      "Practice Activity Setup.exe",
-    ),
-    assetName: `Practice-Activity-v${version}-Windows-x64-Setup.exe`,
-  },
 };
 
 const releaseTarget = targets[target];
 if (!releaseTarget) {
-  throw new Error("Choose a release target: mac or win");
+  throw new Error("Choose a release target: mac");
 }
 
-const buildCommand = process.platform === "win32"
-  ? {
-    command: "cmd.exe",
-    args: ["/d", "/s", "/c", "pnpm.cmd", releaseTarget.buildScript],
-  }
-  : {
-    command: "pnpm",
-    args: [releaseTarget.buildScript],
-  };
 const build = spawnSync(
-  buildCommand.command,
-  buildCommand.args,
+  "pnpm",
+  [releaseTarget.buildScript],
   { cwd: repositoryRoot, stdio: "inherit" },
 );
 
