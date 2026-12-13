@@ -184,6 +184,10 @@ ticket clears the download.
   Keep the explicit paths in [`forge.config.cjs`](forge.config.cjs) and the
   `config/**/*.ts` inclusion in [`tsconfig.json`](tsconfig.json) in sync if
   these files move.
+- **Browser support:** the renderer only ever runs in the Chromium bundled
+  with the pinned Electron version. Use any web platform feature that
+  Chromium supports without fallbacks or polyfills; there is no other browser
+  to degrade for.
 - **Relative value imports between app modules need an explicit TypeScript
   extension (`.ts` or `.tsx`).** Tests run under
   `node --experimental-strip-types`, which does not do extensionless resolution.
