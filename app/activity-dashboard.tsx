@@ -8,6 +8,7 @@ import {
 } from "./calendar-date";
 import { buildActivityView, practiceLevel } from "./activity-view.ts";
 import PracticeProjection from "./practice-projection.tsx";
+import UpdateButton from "./update-button.tsx";
 import { formatRefreshedAt } from "./refresh-status";
 import type { PracticePayload } from "./practice-sheet";
 import { practiceActivityTitle } from "./user-name";
@@ -158,6 +159,7 @@ export default function ActivityDashboard({
           <span className="brand-mark" aria-hidden="true">PA</span>
           <span className="brand-title" title={appTitle}>{appTitle}</span>
         </a>
+        <UpdateButton />
         <button className="settings-button" type="button" onClick={() => void onChangeSheet()} disabled={isRefreshing}>
           Change Practice Log
         </button>

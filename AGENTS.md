@@ -183,6 +183,36 @@ A `release: patch|minor|major` label on a merged pull request cuts a release
   an installer whose About text or download link still names the old version.
   If the version gets spelled in a new file, add it to `FILES` in the script.
 
+## Auto-update
+
+Installed copies update through Electron's `autoUpdater` (Squirrel) against
+[update.electronjs.org](https://github.com/electron/update.electronjs.org),
+which serves this public repository's GitHub Releases. Things that look
+arbitrary but are load-bearing:
+
+- **Release asset names.** The service picks the macOS update by a name
+  matching `-darwin-universal.zip`, and the Windows one through the release's
+  `RELEASES` file, which names its `.nupkg`. `scripts/build-release.mjs` sets
+  those names; keep the Squirrel files' own names unchanged.
+- **The feed always asks for `darwin-universal`.** That is the only Mac build
+  shipped, so naming it avoids relying on the server's fallback from
+  `darwin-arm64`.
+- **One check at a time.** Squirrel.Mac downloads again on every check that
+  finds an update, so `updater.ts` starts no check while one is running or an
+  update is waiting to install.
+- **Background checks never open a dialog.** Only a check from the menu
+  reports "up to date" or an error. A downloaded update shows as the top-bar
+  button, which is the whole of the background UI.
+- **Packaged builds only.** Development never sets a feed. The
+  `--update-available=<version>` flag fakes a downloaded update in
+  development only. The installer smoke test also turns the updater off.
+- **Signing is a prerequisite.** Squirrel.Mac refuses an update whose
+  signature does not match the installed app's, so an ad-hoc local build
+  cannot update, and a release must keep the same Developer ID.
+
+[`electron/update-feed.ts`](electron/update-feed.ts) imports nothing from
+`electron`, so it can be unit tested in plain Node, as with `dev-sheet.ts`.
+
 ## Conventions
 
 - **The React rule sets are scoped to renderer files under `app/**`** in

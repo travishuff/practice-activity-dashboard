@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
@@ -25,22 +25,48 @@ if (process.env.GITHUB_REF_NAME && process.env.GITHUB_REF_NAME !== `v${version}`
   );
 }
 
+// `installer` is what people download. `updates` are the files Electron's
+// auto-updater fetches through update.electronjs.org, which finds the macOS zip
+// by its `-darwin-universal.zip` name and the Windows package through the
+// RELEASES file. Squirrel's own files keep their names: RELEASES refers to the
+// .nupkg by name.
+const squirrelDirectory = path.join("out", "make", "squirrel.windows", "x64");
 const targets = {
   mac: {
     buildScript: "make:mac",
-    source: path.join("out", "make", "Practice Activity.dmg"),
-    assetName: `Practice-Activity-v${version}-macOS-universal.dmg`,
+    installer: {
+      source: path.join("out", "make", "Practice Activity.dmg"),
+      assetName: `Practice-Activity-v${version}-macOS-universal.dmg`,
+    },
+    updates: async () => [{
+      source: path.join(
+        "out",
+        "make",
+        "zip",
+        "darwin",
+        "universal",
+        `Practice Activity-darwin-universal-${version}.zip`,
+      ),
+      assetName: `Practice-Activity-v${version}-darwin-universal.zip`,
+    }],
   },
   win: {
     buildScript: "make:win",
-    source: path.join(
-      "out",
-      "make",
-      "squirrel.windows",
-      "x64",
-      "Practice Activity Setup.exe",
-    ),
-    assetName: `Practice-Activity-v${version}-Windows-x64-Setup.exe`,
+    installer: {
+      source: path.join(squirrelDirectory, "Practice Activity Setup.exe"),
+      assetName: `Practice-Activity-v${version}-Windows-x64-Setup.exe`,
+    },
+    updates: async () => {
+      const files = await readdir(path.join(repositoryRoot, squirrelDirectory));
+      const packages = files.filter(name => name.endsWith(`-${version}-full.nupkg`));
+      if (packages.length !== 1) {
+        throw new Error(`Expected one ${version} full .nupkg, found ${packages.length}`);
+      }
+      return ["RELEASES", packages[0]].map(name => ({
+        source: path.join(squirrelDirectory, name),
+        assetName: name,
+      }));
+    },
   },
 };
 
@@ -73,22 +99,26 @@ const releaseDirectory = path.join(
   "release",
   `v${version}`,
 );
-const releaseArtifact = path.join(releaseDirectory, releaseTarget.assetName);
-
+const assets = [releaseTarget.installer, ...await releaseTarget.updates()];
 await mkdir(releaseDirectory, { recursive: true });
-await copyFile(path.join(repositoryRoot, releaseTarget.source), releaseArtifact);
-
-const digest = createHash("sha256")
-  .update(await readFile(releaseArtifact))
-  .digest("hex");
-const checksumFile = `${releaseArtifact}.sha256`;
-
-await writeFile(
-  checksumFile,
-  `${digest}  ${releaseTarget.assetName}\n`,
-  "utf8",
-);
 
 console.log(`\n${target} release artifacts for v${version}:`);
-console.log(releaseArtifact);
+for (const asset of assets) {
+  const destination = path.join(releaseDirectory, asset.assetName);
+  await copyFile(path.join(repositoryRoot, asset.source), destination);
+  console.log(destination);
+}
+
+// People verify the installer by hand; the update files carry their own
+// integrity checks (code signature, RELEASES hashes).
+const installerPath = path.join(releaseDirectory, releaseTarget.installer.assetName);
+const digest = createHash("sha256")
+  .update(await readFile(installerPath))
+  .digest("hex");
+const checksumFile = `${installerPath}.sha256`;
+await writeFile(
+  checksumFile,
+  `${digest}  ${releaseTarget.installer.assetName}\n`,
+  "utf8",
+);
 console.log(checksumFile);

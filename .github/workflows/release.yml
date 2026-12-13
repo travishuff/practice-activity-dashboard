@@ -110,7 +110,7 @@ jobs:
           APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
         run: ${{ matrix.command }}
 
-      - name: Verify the macOS build is signed, notarized and stapled
+      - name: Verify the macOS installer and update are signed, notarized and stapled
         if: matrix.label == 'macOS'
         run: |
           set -euo pipefail
@@ -128,6 +128,18 @@ jobs:
           codesign -dv --verbose=4 "$app" 2>&1 | grep -E 'Authority|TeamIdentifier|flags'
           spctl --assess --type execute --verbose=4 "$app"
           xcrun stapler validate "$app"
+
+          # The auto-updater installs the app from this zip, not the disk
+          # image, so it has to pass the same checks. Squirrel.Mac also refuses
+          # an update whose signature does not match the installed app's.
+          update_zip="$(find out/release -name '*-darwin-universal.zip' -print -quit)"
+          [ -n "$update_zip" ] || { echo "no macOS update zip found"; exit 1; }
+          unzipped="$(mktemp -d)"
+          ditto -x -k "$update_zip" "$unzipped"
+          update_app="$unzipped/Practice Activity.app"
+          codesign --verify --deep --strict --verbose=2 "$update_app"
+          spctl --assess --type execute --verbose=4 "$update_app"
+          xcrun stapler validate "$update_app"
 
       - name: Remove signing credentials
         if: matrix.label == 'macOS' && always()

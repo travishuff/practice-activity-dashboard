@@ -2,6 +2,7 @@ import { app, BrowserWindow, ipcMain, shell } from "electron";
 import started from "electron-squirrel-startup";
 import path from "node:path";
 import { MAX_USER_NAME_LENGTH, normalizeUserName } from "../app/user-name";
+import { installAppMenu } from "./app-menu";
 import {
   devSheetUrl,
   isDevEnvironment,
@@ -12,6 +13,14 @@ import {
   getPracticeData,
   getSetupStatus,
 } from "./practice-service";
+import {
+  automaticChecksEnabled,
+  checkForUpdatesNow,
+  getUpdateStatus,
+  installUpdate,
+  setAutomaticChecks,
+  startUpdater,
+} from "./updater";
 
 const SHARING_HELP_URL = "https://support.google.com/drive/answer/2494822";
 const INSTALLER_SMOKE_TEST_FLAG = "--installer-smoke-test";
@@ -104,6 +113,26 @@ function registerIpcHandlers() {
   ipcMain.handle("practice:open-sharing-help", async event => {
     requireTrustedSender(event);
     await shell.openExternal(SHARING_HELP_URL);
+  });
+
+  ipcMain.handle("updates:get-status", event => {
+    requireTrustedSender(event);
+    return getUpdateStatus();
+  });
+
+  ipcMain.handle("updates:install", async event => {
+    requireTrustedSender(event);
+    await installUpdate();
+  });
+}
+
+async function setUpUpdates() {
+  // The smoke test runs a freshly installed copy that must not update itself.
+  await startUpdater({ getWindow: () => mainWindow, enabled: !installerSmokeTest });
+  installAppMenu({
+    automaticChecks: automaticChecksEnabled(),
+    checkForUpdates: () => void checkForUpdatesNow(),
+    setAutomaticChecks: enabled => void setAutomaticChecks(enabled),
   });
 }
 
@@ -210,6 +239,7 @@ app.whenReady().then(() => {
   announceDevEnvironment();
   registerIpcHandlers();
   createWindow();
+  void setUpUpdates();
 
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

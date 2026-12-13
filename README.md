@@ -55,6 +55,21 @@ first time it is opened.
 The installed app includes its own runtime. End users do not need Node.js,
 pnpm, PowerShell, or this source repository.
 
+## Updates
+
+Practice Activity keeps itself up to date. It checks for a new version shortly
+after it opens and about once a day after that, and downloads it in the
+background. When the download finishes, an **Update to v…** button appears at
+the top of the dashboard. Click it to see what changed, then choose
+**Restart Now**, or **Later** to have the update installed the next time you
+open the app.
+
+To check right away, choose **Check for Updates…** from the **Practice
+Activity** menu on macOS or the **Help** menu on Windows. Turn off **Check for
+Updates Automatically** in the same menu to stop the background checks.
+
+Versions before 1.3.0 have no updater, so install 1.3.0 or later by hand once.
+
 ## Connect a Practice Log
 
 During first-run setup, the app explains how to make the Google Sheet readable:
@@ -119,6 +134,13 @@ pnpm dev
 ```
 
 The development command opens the Electron application with Vite hot reload.
+
+Development builds never update themselves. To see the update button without
+publishing a release, pretend one has downloaded:
+
+```bash
+pnpm dev -- --update-available=9.9.9
+```
 
 ### Choosing a Practice Log in development
 
@@ -265,6 +287,13 @@ macOS or `pnpm release:win` on Windows. They are written under
 `out/release/v<version>/`; everything under `out/` is generated and is not
 committed to Git.
 
+Each release also carries the files the in-app updater downloads: a
+`-darwin-universal.zip` of the notarized app, and the Windows `RELEASES` file
+with its `.nupkg`. Installed copies find them through
+[update.electronjs.org](https://github.com/electron/update.electronjs.org),
+which serves updates from this public repository's GitHub Releases. The release
+workflow checks the macOS zip the same way it checks the disk image.
+
 ## Architecture
 
 Main process — Node, full privileges:
@@ -276,6 +305,10 @@ Main process — Node, full privileges:
 - `electron/dev-environment.ts`: development-only data directory and sheet
   override, inert in a packaged app
 - `electron/dev-sheet.ts`: which Practice Log development should open
+- `electron/updater.ts`: background update checks, the install prompt, and
+  manual checks from the menu
+- `electron/update-feed.ts`: the update feed URL and release-note formatting
+- `electron/app-menu.ts`: the application menu, with the update commands
 
 Renderer — sandboxed:
 
@@ -285,6 +318,7 @@ Renderer — sandboxed:
 - `app/practice-metrics.ts`: the 365-day period statistics described above
 - `app/calendar-date.ts`: time-zone-free calendar dates, plus today's local date
 - `app/refresh-status.ts`: how the footer describes data freshness
+- `app/update-button.tsx`: the top-bar button shown once an update is ready
 
 Shared by both:
 

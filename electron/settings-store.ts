@@ -10,6 +10,10 @@ type Settings = {
   userName: string | null;
 };
 
+export type UpdatePreferences = {
+  automaticChecks: boolean;
+};
+
 type CacheFile = {
   sheetUrl: string;
   payload: PracticePayload;
@@ -54,6 +58,19 @@ export async function readSettings(): Promise<Settings | null> {
 
 export async function writeSettings(settings: Settings) {
   await writeJson("settings.json", settings);
+}
+
+/** Automatic checks are on unless they were explicitly turned off. */
+export async function readUpdatePreferences(): Promise<UpdatePreferences> {
+  const value = await readJson("update-preferences.json");
+  const automaticChecks = value && typeof value === "object"
+    ? (value as Partial<UpdatePreferences>).automaticChecks !== false
+    : true;
+  return { automaticChecks };
+}
+
+export async function writeUpdatePreferences(preferences: UpdatePreferences) {
+  await writeJson("update-preferences.json", preferences);
 }
 
 export async function readCache(sheetUrl: string): Promise<PracticePayload | null> {
