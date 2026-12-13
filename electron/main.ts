@@ -1,6 +1,7 @@
 import { app, BrowserWindow, ipcMain, shell } from "electron";
 import path from "node:path";
 import { MAX_USER_NAME_LENGTH, normalizeUserName } from "../app/user-name";
+import { installAppMenu } from "./app-menu";
 import {
   devSheetUrl,
   isDevEnvironment,
@@ -11,6 +12,14 @@ import {
   getPracticeData,
   getSetupStatus,
 } from "./practice-service";
+import {
+  automaticChecksEnabled,
+  checkForUpdatesNow,
+  getUpdateStatus,
+  installUpdate,
+  setAutomaticChecks,
+  startUpdater,
+} from "./updater";
 
 const SHARING_HELP_URL = "https://support.google.com/drive/answer/2494822";
 let mainWindow: BrowserWindow | null = null;
@@ -89,6 +98,25 @@ function registerIpcHandlers() {
     requireTrustedSender(event);
     await shell.openExternal(SHARING_HELP_URL);
   });
+
+  ipcMain.handle("updates:get-status", event => {
+    requireTrustedSender(event);
+    return getUpdateStatus();
+  });
+
+  ipcMain.handle("updates:install", async event => {
+    requireTrustedSender(event);
+    await installUpdate();
+  });
+}
+
+async function setUpUpdates() {
+  await startUpdater({ getWindow: () => mainWindow });
+  installAppMenu({
+    automaticChecks: automaticChecksEnabled(),
+    checkForUpdates: () => void checkForUpdatesNow(),
+    setAutomaticChecks: enabled => void setAutomaticChecks(enabled),
+  });
 }
 
 function createWindow() {
@@ -127,6 +155,7 @@ app.whenReady().then(() => {
   announceDevEnvironment();
   registerIpcHandlers();
   createWindow();
+  void setUpUpdates();
 
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

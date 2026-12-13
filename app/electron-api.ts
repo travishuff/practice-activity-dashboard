@@ -10,11 +10,21 @@ export type SetupStatus = {
   userName: string | null;
 };
 
+/** Only a downloaded update is shown; checking and downloading stay silent. */
+export type UpdateStatus =
+  | { ready: false }
+  | { ready: true; version: string | null };
+
 export interface PracticeAPI {
   getSetupStatus(): Promise<SetupStatus>;
   configurePracticeLog(sheetUrl: string, userName?: string): Promise<PracticeResult>;
   getPracticeData(): Promise<PracticeResult>;
   openSharingHelp(): Promise<void>;
+  getUpdateStatus(): Promise<UpdateStatus>;
+  /** Returns a function that stops listening. */
+  onUpdateStatus(listener: (status: UpdateStatus) => void): () => void;
+  /** Shows the release notes and offers to restart into the update. */
+  installUpdate(): Promise<void>;
 }
 
 export function isPracticePayload(value: unknown): value is PracticePayload {
