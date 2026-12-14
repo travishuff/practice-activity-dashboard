@@ -2,6 +2,7 @@ import { app, BrowserWindow, ipcMain, shell } from "electron";
 import path from "node:path";
 import { MAX_USER_NAME_LENGTH, normalizeUserName } from "../app/user-name";
 import { installAppMenu } from "./app-menu";
+import { prepareSmokeTest, runSmokeTest, smokeTestDirectory } from "./smoke-test";
 import {
   devSheetUrl,
   isDevEnvironment,
@@ -27,6 +28,7 @@ let mainWindow: BrowserWindow | null = null;
 // Before anything resolves userData, so dev never touches the installed app's
 // settings or cache.
 applyDevUserDataDirectory();
+prepareSmokeTest();
 
 function announceDevEnvironment() {
   if (!isDevEnvironment()) return;
@@ -111,6 +113,8 @@ function registerIpcHandlers() {
 }
 
 async function setUpUpdates() {
+  // A smoke-test run is a throwaway launch of a build that must not update.
+  if (smokeTestDirectory) return;
   await startUpdater({ getWindow: () => mainWindow });
   installAppMenu({
     automaticChecks: automaticChecksEnabled(),
@@ -121,6 +125,7 @@ async function setUpUpdates() {
 
 function createWindow() {
   mainWindow = new BrowserWindow({
+    show: !smokeTestDirectory,
     width: 1_280,
     height: 900,
     minWidth: 840,
@@ -137,6 +142,7 @@ function createWindow() {
 
   mainWindow.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   mainWindow.webContents.on("will-navigate", event => event.preventDefault());
+  if (smokeTestDirectory) runSmokeTest(mainWindow);
 
   if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {
     void mainWindow.loadURL(MAIN_WINDOW_VITE_DEV_SERVER_URL);

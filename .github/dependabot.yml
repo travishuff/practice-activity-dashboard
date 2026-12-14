@@ -13,13 +13,24 @@ updates:
         patterns: ["*"]
     labels: []
 
-  # One weekly PR for routine minor and patch updates. Majors (Electron above
-  # all) still arrive one per PR, because each can change the packaged app.
+  # Packages that only work at matching versions are grouped at every update
+  # type, majors included: Forge 8's CLI cannot load Forge 7's plugins, so the
+  # separate Forge PRs #33 and #35 could never pass. A dependency goes to the
+  # first group it matches, so these come before the catch-all.
+  #
+  # Everything else gets one weekly PR for minor and patch updates, and majors
+  # arrive one per PR, because each can change the packaged app.
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
     groups:
+      electron-forge:
+        patterns: ["@electron-forge/*"]
+      electron:
+        patterns: ["electron", "@electron/*"]
+      react:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom", "@vitejs/plugin-react"]
       minor-and-patch:
         update-types: [minor, patch]
     labels: []

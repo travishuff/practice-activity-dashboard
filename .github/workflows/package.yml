@@ -7,14 +7,6 @@ name: Package
 
 on:
   pull_request:
-    # Seven macOS minutes per push is wasted on a change that cannot affect
-    # the build. Free on a public repository, but not if it ever goes private.
-    paths-ignore:
-      - "**/*.md"
-      - "tests/**"
-      - ".github/dependabot.yml"
-      - ".github/workflows/ci.yml"
-      - ".github/workflows/release-label.yml"
   workflow_dispatch:
 
 concurrency:
@@ -23,6 +15,7 @@ concurrency:
 
 permissions:
   contents: read
+  pull-requests: read # list a pull request's changed files
 
 jobs:
   package:
@@ -31,16 +24,42 @@ jobs:
     timeout-minutes: 30
 
     steps:
+      # Seven macOS minutes per push is wasted on a change that cannot affect
+      # the app. This is a step rather than a `paths-ignore` filter so the
+      # check always reports and could be made required: a workflow skipped
+      # by a path filter never reports, and a required check that never
+      # reports blocks the merge. Skipping here still reports success.
+      - name: Decide whether this change can affect the app
+        id: scope
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          files="$(gh pr diff "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --name-only)"
+          relevant="$(grep -vE '\.md$|^tests/|^\.github/dependabot\.yml$|^\.github/workflows/(ci|release-label)\.yml$' <<<"$files" || true)"
+          if [ -n "$relevant" ]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=false" >> "$GITHUB_OUTPUT"
+            echo "Only docs, tests or CI config changed, so the app was not built." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - uses: actions/checkout@v7
+        if: steps.scope.outputs.build != 'false'
 
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        if: steps.scope.outputs.build != 'false'
 
       - uses: actions/setup-node@v7
+        if: steps.scope.outputs.build != 'false'
         with:
           node-version: 24
           cache: pnpm
 
       - name: Install dependencies
+        if: steps.scope.outputs.build != 'false'
         run: pnpm install --frozen-lockfile
 
       # No APPLE_SIGNING_IDENTITY, so forge.config.cjs ad-hoc signs and skips
@@ -48,9 +67,11 @@ jobs:
       # compares it with package.json, and on a pull request it is "N/merge",
       # not a version tag.
       - name: Build release artifacts
+        if: steps.scope.outputs.build != 'false'
         run: env -u GITHUB_REF_NAME pnpm release:mac
 
       - name: Check the artifacts a release would publish
+        if: steps.scope.outputs.build != 'false'
         run: |
           set -euo pipefail
           version="$(node -p 'require("./package.json").version')"
@@ -70,3 +91,15 @@ jobs:
           archs="$(lipo -archs "$app/Contents/MacOS/Practice Activity")"
           [[ "$archs" == *x86_64* && "$archs" == *arm64* ]] \
             || { echo "::error::expected a universal binary, got: $archs"; exit 1; }
+
+      # Opens the built app with sample data and checks the dashboard renders:
+      # catches an update that builds cleanly but crashes or shows a blank
+      # window. Runs the app from the update zip, the copy users receive.
+      - name: Launch the app and check the dashboard renders
+        if: steps.scope.outputs.build != 'false'
+        run: |
+          set -euo pipefail
+          version="$(node -p 'require("./package.json").version')"
+          unzipped="$(mktemp -d)"
+          ditto -x -k "out/release/v${version}/Practice-Activity-v${version}-darwin-universal.zip" "$unzipped"
+          pnpm smoke-test "$unzipped/Practice Activity.app"

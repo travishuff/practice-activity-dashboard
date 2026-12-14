@@ -16,6 +16,7 @@
     "make": "electron-forge make",
     "make:mac": "electron-forge make --platform=darwin --arch=universal",
     "release:mac": "node scripts/build-release.mjs mac",
+    "smoke-test": "node scripts/smoke-test.mjs",
     "lint": "eslint .",
     "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types --test tests/*.test.mjs",
     "typecheck": "tsc --noEmit --incremental false"
