@@ -8,6 +8,9 @@
   --card: #fff;
   --accent: #df6414;
   --accent-soft: #f7b37f;
+  /* Blue sets the update button apart from the orange practice data. White
+     text on it is 5.2:1, above the 4.5:1 WCAG AA minimum. */
+  --update: #2563eb;
   --off: #fde7d7;
   --future: #c8ceca;
 }
@@ -264,9 +267,9 @@ button:disabled {
   flex: 0 0 auto;
   margin-left: auto;
   padding: 10px 15px;
-  border: 1px solid var(--accent);
+  border: 1px solid var(--update);
   border-radius: 10px;
-  background: var(--accent);
+  background: var(--update);
   color: #fff;
   font-size: 13px;
   font-weight: 700;
