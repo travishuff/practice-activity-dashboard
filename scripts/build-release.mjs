@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
@@ -32,7 +32,7 @@ const targets = {
   mac: {
     buildScript: "make:mac",
     installer: {
-      source: path.join("out", "make", "Practice Activity.dmg"),
+      source: path.join("out", "make", "dmg", "universal", "Practice Activity.dmg"),
       assetName: `Practice-Activity-v${version}-macOS-universal.dmg`,
     },
     updates: async () => [{
@@ -53,6 +53,12 @@ const releaseTarget = targets[target];
 if (!releaseTarget) {
   throw new Error("Choose a release target: mac");
 }
+
+// Start from an empty out/make, so a file left by an earlier build can never
+// stand in for one this build failed to produce, or produced elsewhere. Forge 8
+// moved the DMG into out/make/dmg/universal/, and a stale DMG from Forge 7
+// still at the old path let a local build pass that CI then failed.
+await rm(path.join(repositoryRoot, "out", "make"), { recursive: true, force: true });
 
 const build = spawnSync(
   "pnpm",
