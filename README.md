@@ -163,9 +163,7 @@ that launch test locally:
 ```bash
 pnpm package
 pnpm smoke-test "out/Practice Activity-darwin-arm64/Practice Activity.app"
-```
-
-All of these checks must pass before a pull request can merge into `main`. Signed, notarized
+``` Signed, notarized
 installers are built only by the release workflow, from a version tag.
 Dependabot opens weekly pull requests for GitHub Actions and npm updates.
 

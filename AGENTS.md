@@ -266,9 +266,12 @@ arbitrary but are load-bearing:
   what catches a dependency update that builds but breaks at runtime. The
   heatmap legend also uses `.cell`, so the test counts `button.cell` only.
   The workflow decides inside the job whether a change can affect the app,
-  instead of using a `paths-ignore` filter, because the check is required on
-  `main`. A workflow skipped by a path filter never reports, which blocks the
-  merge. A labeled merge bumps and tags the version *before* the release
+  instead of using a `paths-ignore` filter, so the check always reports and
+  could be made required. A workflow skipped by a path filter never reports,
+  and a required check that never reports blocks the merge. It is not
+  required today: a rule requiring it would also block the release
+  workflow's version-bump push to `main`, and a personal-account repository
+  cannot exempt GitHub Actions from that rule. A labeled merge bumps and tags the version *before* the release
   build runs, so a packaging failure discovered only there leaves a tag with
   no release. That is what happened to v1.2.0. The release workflow itself
   builds the signed, notarized installer on a macOS runner. The app is macOS

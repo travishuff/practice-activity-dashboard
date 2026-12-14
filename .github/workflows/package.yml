@@ -25,10 +25,10 @@ jobs:
 
     steps:
       # Seven macOS minutes per push is wasted on a change that cannot affect
-      # the app. This is a step rather than a `paths-ignore` filter because
-      # the check is required on main: a workflow skipped by a path filter
-      # never reports, and a required check that never reports blocks the
-      # merge forever. Skipping here still reports success.
+      # the app. This is a step rather than a `paths-ignore` filter so the
+      # check always reports and could be made required: a workflow skipped
+      # by a path filter never reports, and a required check that never
+      # reports blocks the merge. Skipping here still reports success.
       - name: Decide whether this change can affect the app
         id: scope
         if: github.event_name == 'pull_request'
