@@ -146,9 +146,10 @@ jobs:
           path: out/release/v*/*
           if-no-files-found: error
           # Only carries the files to the publish job, which attaches them to
-          # the GitHub Release. Kept briefly, as each release is ~400 MB of
-          # artifact storage.
-          retention-days: 3
+          # the GitHub Release. Two weeks leaves room to re-run a failed publish
+          # without rebuilding and re-notarizing; 90 days would keep ~400 MB
+          # per release around for nothing.
+          retention-days: 14
 
   publish:
     name: Publish GitHub release

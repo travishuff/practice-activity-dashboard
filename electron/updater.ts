@@ -30,6 +30,8 @@ let automaticChecks = true;
 // update finishes downloading. Squirrel.Mac downloads again on every check
 // that finds an update, so a second check must not start meanwhile.
 let busy = false;
+// True between update-available and update-downloaded (or a failed download).
+let downloading = false;
 let reportNextResult = false;
 let timers: { first: NodeJS.Timeout; repeat: NodeJS.Timeout } | null = null;
 
@@ -46,6 +48,14 @@ export function automaticChecksEnabled() {
 function setStatus(next: UpdateStatus) {
   status = next;
   getWindow()?.webContents.send("updates:status", status);
+}
+
+function showDownloadingMessage() {
+  return showMessage({
+    type: "info",
+    message: "A new version of Practice Activity is downloading",
+    detail: "An Update button will appear at the top of the window when it is ready to install.",
+  });
 }
 
 async function showMessage(options: MessageBoxOptions) {
@@ -79,13 +89,10 @@ function startAutomaticChecks() {
 
 function listenForUpdates() {
   autoUpdater.on("update-available", () => {
+    downloading = true;
     if (!reportNextResult) return;
     reportNextResult = false;
-    void showMessage({
-      type: "info",
-      message: "A new version of Practice Activity is downloading",
-      detail: "An Update button will appear at the top of the window when it is ready to install.",
-    });
+    void showDownloadingMessage();
   });
 
   autoUpdater.on("update-not-available", () => {
@@ -101,6 +108,7 @@ function listenForUpdates() {
 
   autoUpdater.on("error", error => {
     busy = false;
+    downloading = false;
     console.error("Update check failed", error);
     if (!reportNextResult) return;
     reportNextResult = false;
@@ -113,6 +121,7 @@ function listenForUpdates() {
 
   autoUpdater.on("update-downloaded", (_event, releaseNotes, releaseName) => {
     busy = false;
+    downloading = false;
     reportNextResult = false;
     stopAutomaticChecks();
     notes = releaseNotesText(releaseNotes);
@@ -156,7 +165,12 @@ export async function setAutomaticChecks(enabled: boolean) {
   automaticChecks = enabled;
   if (enabled) startAutomaticChecks();
   else stopAutomaticChecks();
-  await writeUpdatePreferences({ automaticChecks: enabled });
+  try {
+    await writeUpdatePreferences({ automaticChecks: enabled });
+  } catch (error) {
+    // The choice still holds for this session; it just won't survive a restart.
+    console.error("Could not save the automatic update preference", error);
+  }
 }
 
 /** Check for Updates… in the menu: like a background check, but it answers. */
@@ -173,6 +187,12 @@ export async function checkForUpdatesNow() {
         ? "Development builds never update themselves."
         : "This copy of Practice Activity cannot update itself.",
     });
+    return;
+  }
+  // A background check already found an update and is fetching it, so there
+  // is nothing new to check; say so now rather than when it finishes.
+  if (downloading) {
+    await showDownloadingMessage();
     return;
   }
   reportNextResult = true;

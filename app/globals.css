@@ -75,6 +75,13 @@ button:disabled {
   font-weight: 800;
 }
 
+/* The update button sits opposite the brand mark, as it does in the
+   dashboard's top bar, so first-run and Change Practice Log can install too. */
+.setup-card-top {
+  display: flex;
+  align-items: center;
+}
+
 .loading-shell .setup-brand {
   margin: 0 auto 12px;
 }
@@ -901,6 +908,15 @@ button:disabled {
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .projection-result > small {

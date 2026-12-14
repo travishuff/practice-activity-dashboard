@@ -75,6 +75,7 @@ async function main() {
   process.stdout.write(`${to}\n`);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+// argv[1] is absent under `node -e` or a REPL, where this is only imported.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   await main();
 }

@@ -93,8 +93,8 @@ Today counts as a day off until you log practice, so the average dips each
 morning and recovers when the sheet is updated.
 
 **Projected daily average**, at the bottom, answers "what if": choose up to 30
-more days and up to 8 hours per day, and it shows the average hours per day you
-would reach, starting from the same Average shown above.
+more days and up to 8 hours per day, and it shows the daily average, in hours
+and minutes, that you would reach, starting from the same Average shown above.
 
 ## Development
 

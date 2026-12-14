@@ -13,20 +13,7 @@ import { formatRefreshedAt } from "./refresh-status";
 import type { PracticePayload } from "./practice-sheet";
 import { practiceActivityTitle } from "./user-name";
 import { APP_VERSION } from "./version";
-
-function durationParts(minutes: number) {
-  const rounded = Math.round(minutes);
-  return { hours: Math.floor(rounded / 60), minutes: rounded % 60 };
-}
-
-function durationText(minutes: number) {
-  const parts = durationParts(minutes);
-  const hours = parts.hours ? `${parts.hours} ${parts.hours === 1 ? "hour" : "hours"}` : "";
-  const remainingMinutes = parts.minutes || !parts.hours
-    ? `${parts.minutes} ${parts.minutes === 1 ? "minute" : "minutes"}`
-    : "";
-  return [hours, remainingMinutes].filter(Boolean).join(" ");
-}
+import { durationParts, durationText } from "./duration.ts";
 
 function ResponsiveUnit({ full, short, enabled }: { full: string; short: string; enabled: boolean }) {
   if (!enabled) return <span className="duration-unit">{full}</span>;

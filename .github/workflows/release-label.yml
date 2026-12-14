@@ -50,25 +50,48 @@ jobs:
         with:
           ref: main
 
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+          cache: pnpm
 
-      - name: Bump, commit and tag
+      # The bump commit is pushed with GITHUB_TOKEN, which starts no workflows,
+      # so CI never sees it: the tests run here or not at all. v1.3.0 shipped a
+      # bump that broke a test on main because they didn't.
+      #
+      # The push is a fast-forward of main. The concurrency group serializes
+      # labeled merges only, so an unlabeled merge can still move main between
+      # checkout and push; then the bump is redone on top of it.
+      - name: Bump, test, commit and tag
         id: bump
         env:
           LEVEL: ${{ steps.level.outputs.level }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          ELECTRON_SKIP_BINARY_DOWNLOAD: 1
         run: |
           set -euo pipefail
-          version="$(node scripts/bump-version.mjs "$LEVEL")"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "Release v$version" -m "Version bump from the \"release: $LEVEL\" label on #$PR_NUMBER."
-          git tag "v$version"
-          # Atomic, so main never gets a version commit without its tag.
-          git push --atomic origin HEAD:main "refs/tags/v$version"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+          for attempt in 1 2 3; do
+            pnpm install --frozen-lockfile
+            version="$(node scripts/bump-version.mjs "$LEVEL")"
+            pnpm test
+            git commit -am "Release v$version" -m "Version bump from the \"release: $LEVEL\" label on #$PR_NUMBER."
+            git tag "v$version"
+            # Atomic, so main never gets a version commit without its tag.
+            if git push --atomic origin HEAD:main "refs/tags/v$version"; then
+              echo "version=$version" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "::warning::main moved before the release could be pushed (attempt $attempt); redoing the bump on top of it"
+            git tag -d "v$version"
+            git fetch origin main
+            git reset --hard origin/main
+          done
+          echo "::error::main kept moving; could not push the release after 3 attempts"
+          exit 1
 
       # A tag pushed with GITHUB_TOKEN does not trigger other workflows, so the
       # tag push above cannot start "Release" by itself. A

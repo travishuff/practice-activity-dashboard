@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import type { PracticePayload } from "./practice-sheet";
+import UpdateButton from "./update-button.tsx";
 import { MAX_USER_NAME_LENGTH, normalizeUserName } from "./user-name";
 
 type SetupWizardProps = {
@@ -46,7 +47,10 @@ export default function SetupWizard({
   return (
     <main className="setup-shell">
       <section className="setup-card" aria-labelledby="setup-title">
-        <div className="setup-brand" aria-hidden="true">PA</div>
+        <div className="setup-card-top">
+          <div className="setup-brand" aria-hidden="true">PA</div>
+          <UpdateButton />
+        </div>
         <p className="eyebrow">First-time setup</p>
         <h1 id="setup-title">Connect your Practice Log</h1>
         <p className="setup-intro">
