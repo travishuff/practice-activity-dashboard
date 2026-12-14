@@ -156,7 +156,16 @@ against Node 22 and Node 24, alongside
 [actionlint](https://github.com/rhysd/actionlint) on the workflow files. Every
 pull request is also packaged on a macOS runner by
 [`package.yml`](.github/workflows/package.yml), unsigned, so a build that
-would fail at release time fails before it merges. Signed, notarized
+would fail at release time fails before it merges. The built app is then
+launched with sample data to check that the dashboard actually renders. To run
+that launch test locally:
+
+```bash
+pnpm package
+pnpm smoke-test "out/Practice Activity-darwin-arm64/Practice Activity.app"
+```
+
+All of these checks must pass before a pull request can merge into `main`. Signed, notarized
 installers are built only by the release workflow, from a version tag.
 Dependabot opens weekly pull requests for GitHub Actions and npm updates.
 

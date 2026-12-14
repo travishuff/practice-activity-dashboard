@@ -257,7 +257,18 @@ arbitrary but are load-bearing:
 - **Every pull request is packaged** by
   [`package.yml`](.github/workflows/package.yml): `pnpm release:mac` on a macOS
   runner, ad-hoc signed, then a check of the artifact names and the universal
-  binary. A labeled merge bumps and tags the version *before* the release
+  binary, then a **launch test**: `scripts/smoke-test.mjs` opens the app from
+  the update zip with `--smoke-test=<dir>`, a temporary settings folder holding
+  a sample cached Practice Log. The app runs offline, so it opens the
+  dashboard from that cache, and
+  [`electron/smoke-test.ts`](electron/smoke-test.ts) checks for the 365 heatmap
+  days, the summary, the projection, and no renderer console errors. This is
+  what catches a dependency update that builds but breaks at runtime. The
+  heatmap legend also uses `.cell`, so the test counts `button.cell` only.
+  The workflow decides inside the job whether a change can affect the app,
+  instead of using a `paths-ignore` filter, because the check is required on
+  `main`. A workflow skipped by a path filter never reports, which blocks the
+  merge. A labeled merge bumps and tags the version *before* the release
   build runs, so a packaging failure discovered only there leaves a tag with
   no release. That is what happened to v1.2.0. The release workflow itself
   builds the signed, notarized installer on a macOS runner. The app is macOS
