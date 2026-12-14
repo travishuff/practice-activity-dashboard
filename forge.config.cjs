@@ -74,12 +74,8 @@ module.exports = {
     icon: "assets/app-icon",
     appBundleId: "com.practiceactivity.desktop",
     appCategoryType: "public.app-category.lifestyle",
-    afterExtract: [(buildPath, _electronVersion, platform, _arch, callback) => {
-      if (platform !== "darwin") {
-        callback();
-        return;
-      }
-      stripSliceSignatures(buildPath).then(() => callback(), callback);
+    afterExtract: [async ({ buildPath, platform }) => {
+      if (platform === "darwin") await stripSliceSignatures(buildPath);
     }],
     // With a real identity, @electron/osx-sign's defaults are what we want:
     // hardened runtime on, a secure timestamp, and the Electron entitlements
