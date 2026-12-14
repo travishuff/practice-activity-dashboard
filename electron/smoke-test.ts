@@ -63,7 +63,10 @@ export function runSmokeTest(window: BrowserWindow) {
           const deadline = Date.now() + 15000;
           while (Date.now() < deadline) {
             const days = document.querySelectorAll(".activity-card button.cell:not(:disabled)").length;
-            const average = document.querySelector(".projection-result strong")?.textContent?.trim();
+            // The strong holds a compact copy for the eye and a spelled-out one
+            // for screen readers; report the compact one alone.
+            const strong = document.querySelector(".projection-result strong");
+            const average = (strong?.querySelector('[aria-hidden="true"]') ?? strong)?.textContent?.trim();
             if (days && average) {
               return {
                 days,
