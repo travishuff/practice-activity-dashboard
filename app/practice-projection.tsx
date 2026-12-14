@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { durationParts, durationText } from "./duration.ts";
 import {
   PROJECTION_MAX_DAYS,
   PROJECTION_MAX_HOURS,
@@ -7,10 +8,6 @@ import {
 } from "./practice-metrics.ts";
 
 const HOURS_STEP = 0.25;
-
-function hoursText(hours: number) {
-  return hours.toFixed(2);
-}
 
 function dayCount(days: number) {
   return `${days} ${days === 1 ? "day" : "days"}`;
@@ -33,11 +30,15 @@ export default function PracticeProjection({ summary }: { summary: RollingPracti
   const [hours, setHours] = useState(0);
 
   const projection = projectDailyAverage(summary, days, hours);
-  // Compare at display precision so a sub-rounding change never reads "+0.00".
-  const change = Number(hoursText(projection.projectedHours)) - Number(hoursText(projection.currentHours));
+  // Whole minutes, the precision shown, so a sub-minute change never reads
+  // "+0 minutes".
+  const currentMinutes = Math.round(projection.currentHours * 60);
+  const projectedMinutes = Math.round(projection.projectedHours * 60);
+  const change = projectedMinutes - currentMinutes;
   const changeText = change === 0
-    ? `No change from your current ${hoursText(projection.currentHours)}`
-    : `${change > 0 ? "+" : "−"}${hoursText(Math.abs(change))} from your current ${hoursText(projection.currentHours)}`;
+    ? `No change from your current ${durationText(currentMinutes)}`
+    : `${change > 0 ? "+" : "−"}${durationText(Math.abs(change))} from your current ${durationText(currentMinutes)}`;
+  const projected = durationParts(projectedMinutes);
 
   return (
     <section className="projection" aria-labelledby={titleId}>
@@ -80,7 +81,16 @@ export default function PracticeProjection({ summary }: { summary: RollingPracti
         </div>
         <output className="projection-result" htmlFor={`${daysId} ${hoursId}`} aria-live="polite">
           <span>New average</span>
-          <strong>{hoursText(projection.projectedHours)}<small> hours/day</small></strong>
+          <strong>
+            {/* Compact for the eye; spelled out for screen readers, which
+                would otherwise read the unit letters one by one. */}
+            <span aria-hidden="true">
+              {projected.hours > 0 && <>{projected.hours}<small> h </small></>}
+              {(projected.minutes > 0 || projected.hours === 0) && <>{projected.minutes}<small> m</small></>}
+              <small> per day</small>
+            </span>
+            <span className="visually-hidden">{durationText(projectedMinutes)} per day</span>
+          </strong>
           <small>{changeText}, across {dayCount(projection.totalDays)}</small>
         </output>
       </div>
