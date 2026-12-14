@@ -155,7 +155,8 @@ jobs:
     name: Publish GitHub release
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # Mostly the update-feed check below, which can wait 20 minutes.
+    timeout-minutes: 30
     permissions:
       contents: write
 
@@ -187,14 +188,15 @@ jobs:
       # Installed copies find updates through update.electronjs.org, which reads
       # GitHub Releases. Asking it what an older version would be offered checks
       # the zip's name and the release's visibility end to end. The service
-      # caches GitHub for a few minutes, so this retries, and it only warns:
-      # the release itself is already published.
+      # caches GitHub: v1.3.0 appeared after about 10 minutes, v1.3.1 after
+      # about 15. So this retries for 20, and it only warns: the release
+      # itself is already published.
       - name: Check the update feed offers this release
         env:
           TAG: ${{ github.ref_name }}
         run: |
           feed="https://update.electronjs.org/${GITHUB_REPOSITORY}/darwin-universal/0.0.1"
-          for _ in $(seq 1 20); do
+          for _ in $(seq 1 40); do
             offered="$(curl -sS "$feed" | jq -r '.url // empty' 2>/dev/null || true)"
             if [[ "$offered" == *"/download/${TAG}/"* ]]; then
               echo "The update feed offers $offered"
@@ -202,4 +204,4 @@ jobs:
             fi
             sleep 30
           done
-          echo "::warning::After 10 minutes the update feed still offers '${offered:-nothing}' instead of ${TAG}. Installed copies will not see this update until it does."
+          echo "::warning::After 20 minutes the update feed still offers '${offered:-nothing}' instead of ${TAG}. Installed copies will not see this update until it does."
