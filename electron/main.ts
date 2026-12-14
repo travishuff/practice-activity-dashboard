@@ -133,7 +133,7 @@ function createWindow() {
     backgroundColor: "#f4f6f2",
     title: "Practice Activity",
     webPreferences: {
-      preload: path.join(__dirname, "preload.js"),
+      preload: path.join(__dirname, "preload.cjs"),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
