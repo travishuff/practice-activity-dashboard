@@ -1,0 +1,82 @@
+# Generates PracticeActivity.xcodeproj (git ignores it): run `xcodegen` here.
+name: PracticeActivity
+options:
+  bundleIdPrefix: com.practiceactivity
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+configFiles:
+  Debug: Config/Base.xcconfig
+  Release: Config/Base.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+packages:
+  PracticeKit:
+    path: PracticeKit
+targets:
+  PracticeActivity:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - Shared
+    dependencies:
+      - package: PracticeKit
+      - target: PracticeWidget
+    entitlements:
+      path: App/PracticeActivity.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.practiceactivity.ios
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Practice
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen:
+          UIColorName: ""
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.practiceactivity.ios
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  PracticeWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widget
+      - Shared
+    dependencies:
+      - package: PracticeKit
+      - sdk: SwiftUI.framework
+      - sdk: WidgetKit.framework
+    entitlements:
+      path: Widget/PracticeWidget.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.practiceactivity.ios
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: Practice
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.practiceactivity.ios.widget
+schemes:
+  PracticeActivity:
+    build:
+      targets:
+        PracticeActivity: all
+    run:
+      config: Debug
+    archive:
+      config: Release

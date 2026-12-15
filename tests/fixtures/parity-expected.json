@@ -1,0 +1,102 @@
+{
+  "today": "2026-01-10",
+  "parsed": {
+    "data": [
+      {
+        "date": "2026-01-01",
+        "minutes": 105,
+        "items": [
+          "Rudiments",
+          "Grooves"
+        ]
+      },
+      {
+        "date": "2026-01-02",
+        "minutes": 0,
+        "items": []
+      },
+      {
+        "date": "2026-01-03",
+        "minutes": 65,
+        "items": [
+          "Scales",
+          "Fills"
+        ]
+      },
+      {
+        "date": "2026-01-05",
+        "minutes": 20,
+        "items": [
+          "Undated"
+        ]
+      },
+      {
+        "date": "2026-01-07",
+        "minutes": 195,
+        "items": [
+          "Songs",
+          "Grooves"
+        ]
+      },
+      {
+        "date": "2026-01-08",
+        "minutes": 90.5,
+        "items": [
+          "Rudiments"
+        ]
+      },
+      {
+        "date": "2026-01-09",
+        "minutes": 5,
+        "items": [
+          "Reading"
+        ]
+      },
+      {
+        "date": "2026-01-10",
+        "minutes": 0,
+        "items": []
+      },
+      {
+        "date": "2026-01-11",
+        "minutes": 0,
+        "items": []
+      }
+    ],
+    "warnings": [
+      "Day 3: ignored a row whose day column reads 999",
+      "Day 5 has practice time but no date; using 2026-01-05",
+      "Day 9: ignored a row whose day column reads 0"
+    ],
+    "periodStart": "2026-01-01"
+  },
+  "summary": {
+    "periodStart": "2026-01-01",
+    "elapsedDays": 10,
+    "practiceDays": 6,
+    "daysOff": 4,
+    "remainingDays": 355,
+    "daily": {
+      "minimum": 5,
+      "average": 48.05,
+      "maximum": 195
+    },
+    "streaks": {
+      "minimum": 1,
+      "average": 1.5,
+      "maximum": 3
+    },
+    "elapsedMinutes": [
+      105,
+      0,
+      65,
+      0,
+      20,
+      0,
+      195,
+      90.5,
+      5,
+      0
+    ]
+  }
+}

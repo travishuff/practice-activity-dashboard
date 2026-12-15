@@ -82,3 +82,35 @@ jobs:
           curl -sSfL "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" \
             | tar -xz actionlint
           ./actionlint -color
+
+  # The iPhone app and widget in ios/. PracticeKit is the Swift port of the
+  # Practice Log parser and period formulas; its tests read the same parity
+  # fixture as tests/parity.test.mjs, so the two ports cannot drift apart.
+  ios:
+    name: iOS widget · test · build
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Test PracticeKit
+        run: swift test --package-path ios/PracticeKit
+
+      - name: Generate the Xcode project
+        working-directory: ios
+        run: |
+          brew install xcodegen
+          xcodegen
+
+      # Unsigned: signing needs an Apple team, and a simulator build proves
+      # the app and the widget compile.
+      - name: Build the app and the widget
+        working-directory: ios
+        run: |
+          xcodebuild build \
+            -project PracticeActivity.xcodeproj \
+            -scheme PracticeActivity \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            -quiet

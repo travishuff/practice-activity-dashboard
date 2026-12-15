@@ -211,6 +211,40 @@ arbitrary but are load-bearing:
 [`electron/update-feed.ts`](electron/update-feed.ts) imports nothing from
 `electron`, so it can be unit tested in plain Node, as with `dev-sheet.ts`.
 
+## iPhone app and widget
+
+`ios/` is a SwiftUI app with a WidgetKit extension. Everything above about the
+sheet and the period applies to it too: `ios/PracticeKit` is a line-for-line
+port of `app/practice-sheet.ts` and `app/practice-metrics.ts`.
+
+- **Change both ports together.** `tests/fixtures/parity-sheet.gviz.txt` is a
+  Practice Log covering the parser's edge cases, and
+  `tests/fixtures/parity-expected.json` is what the TypeScript code makes of
+  it. `tests/parity.test.mjs` fails when the TypeScript output changes;
+  regenerate the file with `pnpm parity:write`, then make
+  `ios/PracticeKit/Tests/PracticeKitTests/ParityTests.swift` pass. Extend the
+  fixture when you add a parser rule.
+- **Dates are civil dates.** `CalendarDay` does day arithmetic on
+  `yyyy-MM-dd` keys without `Date` or `Calendar`, the Swift form of pinning to
+  UTC. `CalendarDay.localKey()` is the one exception, and the only way to get
+  today.
+- **The App Group is how the widget sees the app's settings.** The app saves
+  the sheet link and the cached payload in `group.com.practiceactivity.ios`;
+  the widget reads them there. The identifier appears in
+  `PracticeStore.appGroup` and in `ios/project.yml`, and both must match.
+- **Entitlements come from `project.yml`.** XcodeGen writes the
+  `.entitlements` files, so they are not committed. A hand-written file was
+  once overwritten with an empty one: the build still succeeded, but the app
+  and the widget each got their own storage, and the widget asked to be
+  connected forever.
+- **The widget gallery shows sample data on purpose.** `getSnapshot` uses it
+  when `context.isPreview`, so the gallery never waits on the network.
+- **The daily card keeps the average apart from the range**, as on the
+  desktop, in `DashboardView`.
+- **CI:** the `ios` job in `ci.yml` runs the Swift tests and an unsigned
+  simulator build on macOS. `package.yml` skips changes confined to `ios/`,
+  which cannot affect the Mac app.
+
 ## Conventions
 
 - **The React rule sets are scoped to renderer files under `app/**`** in
