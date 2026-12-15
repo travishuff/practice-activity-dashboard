@@ -1,0 +1,4 @@
+// Shared by every target. Signing for a real iPhone needs your Apple
+// Developer team: copy Local.xcconfig.example to Local.xcconfig (ignored by
+// git) and fill it in. Simulator builds work without it.
+#include? "Local.xcconfig"

@@ -222,6 +222,49 @@ For a faster architecture-specific local build:
 pnpm make
 ```
 
+## iPhone app and widget
+
+`ios/` holds a small iPhone app and a Home Screen widget that read the same
+Practice Log. The app connects to a sheet the way the desktop setup does and
+shows the heatmap and summary. The widget comes in small, medium and large
+sizes, plus Lock Screen sizes, showing today's practice, the current streak
+and the heatmap.
+
+You need Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen)
+(`brew install xcodegen`). XcodeGen generates the project from
+[`ios/project.yml`](ios/project.yml); the generated project is not committed.
+
+```bash
+pnpm ios:project
+```
+
+```bash
+open ios/PracticeActivity.xcodeproj
+```
+
+Pick an iPhone simulator and press Run, then paste the Practice Log link into
+the app.
+
+To install on your own iPhone, set your Apple Developer team once:
+
+```bash
+cp ios/Config/Local.xcconfig.example ios/Config/Local.xcconfig
+```
+
+Put your team ID in that file (it is ignored by git), run `pnpm ios:project`
+again, connect the iPhone, choose it in Xcode and press Run. Automatic signing
+registers the app, the widget and their shared App Group. With a paid
+developer account the install lasts a year; with a free account, 7 days.
+
+To add the widget, touch and hold the Home Screen, tap **Edit**, then
+**Add Widget**, and search for **Practice**. The widget requests no refresh
+schedule: iOS refreshes it whenever it chooses. It rolls over to the new day
+at midnight from the data it already has, and opening or refreshing the app
+updates it right away.
+
+`pnpm ios:test` runs the Swift tests. The iPhone app is not part of the
+release workflow; build it from Xcode.
+
 ## Release versioning
 
 Every published version includes a universal macOS DMG. Releases use
@@ -296,6 +339,14 @@ Shared by both:
 - `app/electron-api.ts`: the typed IPC contract and payload validation
 - `app/practice-data.ts`: the practice-day shape and the period length
 - `app/user-name.ts`: name normalization and the window title
+
+iPhone, in `ios/`:
+
+- `PracticeKit/`: Swift port of the parser, the period formulas and the
+  heatmap grid, shared by the app and the widget
+- `App/`: setup and the dashboard
+- `Widget/`: the widget, its refresh timeline and its sizes
+- `Shared/`: colors and the heatmap view, used by both
 
 The renderer is sandboxed with Node integration disabled. Google Sheets requests
 run in the Electron main process, and the renderer cannot access the filesystem

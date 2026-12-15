@@ -1,0 +1,28 @@
+/*O_o*/
+google.visualization.Query.setResponse({"version":"0.6","reqId":"0","status":"ok","sig":"1","table":{"cols":[{"id":"A","label":"","type":"number"},{"id":"B","label":"","type":"date"},{"id":"C","label":"","type":"string"},{"id":"D","label":"","type":"string"},{"id":"E","label":"","type":"number"}],"rows":[
+{"c":[{"v":1.0,"f":"1"},{"v":"Date(2026,0,1)","f":"1/1/2026"},null,null,null]},
+{"c":[null,null,{"v":"Rudiments"},null,{"v":60.0,"f":"60"}]},
+{"c":[null,null,{"v":"Grooves"},null,{"v":30.0,"f":"30"}]},
+{"c":[null,null,{"v":"Rudiments"},null,{"v":15.0,"f":"15"}]},
+{"c":[null,null,{"v":"Reading"},null,null]},
+{"c":[{"v":2.0,"f":"2"},{"v":"Date(2026,0,2)","f":"1/2/2026"},null,null,null]},
+{"c":[null,null,{"v":"Day off"},null,{"v":0.0,"f":"0"}]},
+{"c":[{"v":3.0,"f":"3"},{"v":null,"f":"1/3/2026"},null,null,null]},
+{"c":[null,null,{"v":"Scales"},null,{"v":"45"}]},
+{"c":[{"v":999.0,"f":"999"},null,{"v":"TOTALS"},null,{"v":100.0,"f":"100"}]},
+{"c":[null,null,{"v":"  Fills  "},null,{"v":20.0,"f":"20"}]},
+{"c":[{"v":5.0,"f":"5"},null,null,null,null]},
+{"c":[null,null,{"v":"Undated"},null,{"v":20.0,"f":"20"}]},
+{"c":[{"v":6.0,"f":"6"},{"v":null},null,null,null]},
+{"c":[null,null,null,null,{"v":0.0,"f":"0"}]},
+{"c":[{"v":7.0,"f":"7"},{"v":"Date(2026,0,7)","f":"1/7/2026"},null,null,null]},
+{"c":[null,null,{"v":"Songs"},null,{"v":120.0,"f":"120"}]},
+{"c":[null,null,{"v":"Grooves"},null,{"v":75.0,"f":"75"}]},
+{"c":[{"v":8.0,"f":"8"},{"v":"Date(2026,0,8)","f":"1/8/2026"},null,null,null]},
+{"c":[null,null,{"v":"Rudiments"},null,{"v":90.5,"f":"90.5"}]},
+{"c":[{"v":9.0,"f":"9"},{"v":"Date(2026,0,9)","f":"1/9/2026"},null,null,null]},
+{"c":[null,null,{"v":"Reading"},null,{"v":5.0,"f":"5"}]},
+{"c":[{"v":0.0,"f":"0"},null,{"v":"Grand total"},null,{"v":500.0,"f":"500"}]},
+{"c":[{"v":10.0,"f":"10"},{"v":"Date(2026,0,10)","f":"1/10/2026"},null,null,null]},
+{"c":[{"v":11.0,"f":"11"},{"v":"Date(2026,0,11)","f":"1/11/2026"},null,null,null]}
+],"parsedNumHeaders":0}});

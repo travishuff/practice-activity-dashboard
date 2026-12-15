@@ -1,0 +1,3 @@
+// Copy to Local.xcconfig, then run `xcodegen` in ios/ again.
+// Your team ID is on https://developer.apple.com/account under Membership details.
+DEVELOPMENT_TEAM = ABCDE12345
