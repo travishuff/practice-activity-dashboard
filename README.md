@@ -245,7 +245,9 @@ open ios/PracticeActivity.xcodeproj
 Pick an iPhone simulator and press Run, then paste the Practice Log link into
 the app.
 
-To install on your own iPhone, set your Apple Developer team once:
+To install on your own iPhone, set your Apple Developer team once. The
+step-by-step version, including iPhone setup and adding the widgets, is in
+[`ios/README.md`](ios/README.md).
 
 ```bash
 cp ios/Config/Local.xcconfig.example ios/Config/Local.xcconfig
