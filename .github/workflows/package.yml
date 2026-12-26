@@ -38,7 +38,7 @@ jobs:
         run: |
           set -euo pipefail
           files="$(gh pr diff "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --name-only)"
-          relevant="$(grep -vE '\.md$|^tests/|^ios/|^scripts/write-parity-fixture\.mjs$|^\.github/dependabot\.yml$|^\.github/workflows/(ci|release-label)\.yml$' <<<"$files" || true)"
+          relevant="$(grep -vE '\.md$|^tests/|^ios/|^scripts/write-parity-fixture\.mjs$|^\.github/dependabot\.yml$|^\.github/workflows/(ci|release-label|dont-deploy-label)\.yml$' <<<"$files" || true)"
           if [ -n "$relevant" ]; then
             echo "build=true" >> "$GITHUB_OUTPUT"
           else

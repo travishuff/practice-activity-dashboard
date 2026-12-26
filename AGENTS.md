@@ -182,6 +182,13 @@ A `release: patch|minor|major` label on a merged pull request cuts a release
   version.** Rewording one of those lines must break the release, not ship
   an installer whose About text or download link still names the old version.
   If the version gets spelled in a new file, add it to `FILES` in the script.
+- **`Don't Deploy` is only a marker.** `dont-deploy-label.yml` keeps it on
+  every pull request without a release label and off every one with one;
+  `release-label.yml` never reads it. The labeler uses `pull_request_target`
+  so Dependabot's pull requests get a token that can label them, which is safe
+  only because it never checks out the pull request's code. Keep it that way.
+  Removing the label by hand from a non-release pull request just brings it
+  back.
 
 ## Auto-update
 
