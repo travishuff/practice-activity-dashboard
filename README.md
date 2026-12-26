@@ -151,7 +151,7 @@ pnpm lint
 pnpm package
 ```
 
-The first three run in CI on every push to `main` and every pull request,
+The first three run in CI on every pull request,
 against Node 22 and Node 24, alongside
 [actionlint](https://github.com/rhysd/actionlint) on the workflow files. Every
 pull request is also packaged on a macOS runner by

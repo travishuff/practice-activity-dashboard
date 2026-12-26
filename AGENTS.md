@@ -242,8 +242,11 @@ port of `app/practice-sheet.ts` and `app/practice-metrics.ts`.
 - **The daily card keeps the average apart from the range**, as on the
   desktop, in `DashboardView`.
 - **CI:** the `ios` job in `ci.yml` runs the Swift tests and an unsigned
-  simulator build on macOS. `package.yml` skips changes confined to `ios/`,
-  which cannot affect the Mac app.
+  simulator build on macOS, only when a pull request touches `ios/`, the
+  parity fixture or `ci.yml`; a Linux `ios-scope` job decides. A TypeScript
+  parser change reaches the iOS job through the fixture, which
+  `tests/parity.test.mjs` forces you to regenerate. `package.yml` skips
+  changes confined to `ios/`, which cannot affect the Mac app.
 
 ## Conventions
 
@@ -282,7 +285,7 @@ port of `app/practice-sheet.ts` and `app/practice-metrics.ts`.
   pnpm test && pnpm typecheck && pnpm lint
   ```
   Enforced by [`.github/workflows/ci.yml`](.github/workflows/ci.yml) on every
-  push to `main` and every pull request, against Node 22 (the `engines` floor)
+  pull request (not again on the merge to `main`), against Node 22 (the `engines` floor)
   and Node 24. CI sets `ELECTRON_SKIP_BINARY_DOWNLOAD=1`: the gates need
   Electron's bundled type definitions but never its platform binary, because
   nothing the tests import reaches `electron/`. The same workflow runs
