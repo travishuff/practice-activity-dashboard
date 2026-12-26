@@ -4,7 +4,7 @@
 
 ## Download the installer
 
-[**Download Practice Activity v1.3.3 for macOS (.dmg) →**](https://github.com/travishuff/practice-activity-dashboard/releases/download/v1.3.3/Practice-Activity-v1.3.3-macOS-universal.dmg)
+[**Download Practice Activity v1.4.0 for macOS (.dmg) →**](https://github.com/travishuff/practice-activity-dashboard/releases/download/v1.4.0/Practice-Activity-v1.4.0-macOS-universal.dmg)
 
 The installer works on both Apple Silicon and Intel Macs. Practice Activity
 is macOS only; versions up to 1.1.1 also shipped a Windows installer, which is
@@ -271,7 +271,7 @@ release workflow; build it from Xcode.
 
 Every published version includes a universal macOS DMG. Releases use
 [Semantic Versioning](https://semver.org/) from `package.json` and matching
-Git tags such as `v1.3.3`:
+Git tags such as `v1.4.0`:
 
 - patch (`0.1.1`) for fixes that do not change expected behavior
 - minor (`0.2.0`) for new backward-compatible features
