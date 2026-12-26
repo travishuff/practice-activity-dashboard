@@ -1,8 +1,8 @@
 name: CI
 
+# Pull requests only. A merge lands code its pull request already checked,
+# and the release workflow's version-bump push runs the tests itself.
 on:
-  push:
-    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -83,11 +83,46 @@ jobs:
             | tar -xz actionlint
           ./actionlint -color
 
+  # Decides on Linux whether the macOS iOS job below has anything to check.
+  # A job skipped by its `if` still reports, as skipped, so the iOS check
+  # could be made required. Manual runs always build.
+  ios-scope:
+    name: iOS scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read # list a pull request's changed files
+    outputs:
+      build: ${{ steps.scope.outputs.build }}
+    steps:
+      - name: Decide whether this change can affect the iOS app
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_EVENT_NAME" != pull_request ]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          files="$(gh pr diff "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --name-only)"
+          # ios/ itself, the parity fixture its tests read, and this workflow.
+          if grep -qE '^ios/|^tests/fixtures/parity-|^\.github/workflows/ci\.yml$' <<<"$files"; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=false" >> "$GITHUB_OUTPUT"
+            echo "Nothing under ios/ or the parity fixture changed, so the iOS app was not built." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   # The iPhone app and widget in ios/. PracticeKit is the Swift port of the
   # Practice Log parser and period formulas; its tests read the same parity
   # fixture as tests/parity.test.mjs, so the two ports cannot drift apart.
   ios:
     name: iOS widget · test · build
+    needs: ios-scope
+    if: needs.ios-scope.outputs.build == 'true'
     runs-on: macos-latest
     timeout-minutes: 20
     steps:
