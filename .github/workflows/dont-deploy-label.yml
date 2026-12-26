@@ -1,0 +1,55 @@
+name: Don't Deploy label
+
+# Keeps "Don't Deploy" on every open pull request that has no
+# "release: major|minor|patch" label, and off every one that has, so the pull
+# request list shows which merges will publish a release. The label is only a
+# marker: release-label.yml decides from the release labels alone.
+
+on:
+  # pull_request_target, not pull_request, so that pull requests from
+  # Dependabot get a token that can label them. It runs this file as it is on
+  # main and never checks out the pull request's code, which is what keeps
+  # pull_request_target safe.
+  pull_request_target:
+    types: [opened, reopened, labeled, unlabeled]
+
+permissions: {}
+
+# Each run reads the labels as they are now, so only the newest run matters.
+concurrency:
+  group: dont-deploy-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  label:
+    name: Don't Deploy label
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write # labels live on the issue side of a pull request
+      pull-requests: write
+
+    steps:
+      # Labels changed with GITHUB_TOKEN start no workflows, so this cannot
+      # trigger itself.
+      - name: Match "Don't Deploy" to the release labels
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          LABEL: Don't Deploy
+        run: |
+          set -euo pipefail
+          labels="$(gh api "repos/$GH_REPO/issues/$PR_NUMBER/labels" --jq '[.[].name]')"
+          releases="$(jq '[.[] | select(startswith("release: "))] | length' <<<"$labels")"
+          has_label="$(jq --arg l "$LABEL" 'index($l) != null' <<<"$labels")"
+
+          if [ "$releases" -eq 0 ] && [ "$has_label" = false ]; then
+            gh api -X POST "repos/$GH_REPO/issues/$PR_NUMBER/labels" -f "labels[]=$LABEL" >/dev/null
+            echo "Added \"$LABEL\": no release label."
+          elif [ "$releases" -gt 0 ] && [ "$has_label" = true ]; then
+            gh api -X DELETE "repos/$GH_REPO/issues/$PR_NUMBER/labels/$(jq -rn --arg l "$LABEL" '$l|@uri')" >/dev/null
+            echo "Removed \"$LABEL\": this pull request cuts a release."
+          else
+            echo "Labels already match."
+          fi

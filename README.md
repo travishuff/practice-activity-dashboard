@@ -283,7 +283,10 @@ To release, add one of the labels `release: patch`, `release: minor` or
 [`scripts/bump-version.mjs`](scripts/bump-version.mjs), which updates the
 version in `package.json`, `app/version.ts` and the README download links. It
 then commits the bump to `main`, tags it, and starts the release workflow.
-Pull requests without a release label release nothing.
+Pull requests without a release label release nothing, and
+[`dont-deploy-label.yml`](.github/workflows/dont-deploy-label.yml) labels them
+`Don't Deploy` so the pull request list shows it. Adding a release label takes
+`Don't Deploy` off again.
 
 To release by hand instead, set the version in those three files, commit, and
 push the matching tag:
