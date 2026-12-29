@@ -46,6 +46,11 @@ struct DashboardView: View {
             }
             .disabled(model.isRefreshing)
             Button("Change Practice Log", systemImage: "tablecells") { isChangingSheet = true }
+            if let sheetURL = model.sheetURL, let url = try? PracticeSheet.viewURL(for: sheetURL) {
+              Link(destination: url) {
+                Label("Go to Practice Log", systemImage: "arrow.up.forward.square")
+              }
+            }
             Button("Disconnect", systemImage: "xmark.circle", role: .destructive) { model.disconnect() }
           } label: {
             if model.isRefreshing { ProgressView() } else { Image(systemName: "ellipsis.circle") }

@@ -257,7 +257,8 @@ public enum PracticeSheet {
 
   // MARK: Feed URL
 
-  public static func dataFeedURL(for sheetURL: String) throws -> URL {
+  /// The spreadsheet and tab a Google Sheets sharing URL points at.
+  private static func sheetParts(of sheetURL: String) throws -> (id: String, gid: String) {
     guard let url = URLComponents(string: sheetURL.trimmingCharacters(in: .whitespacesAndNewlines)),
           url.scheme == "https" || url.scheme == "http"
     else {
@@ -272,7 +273,11 @@ public enum PracticeSheet {
     let hashGid = URLComponents(string: "?" + (url.fragment ?? ""))?
       .queryItems?.first { $0.name == "gid" }?.value
     let gid = url.queryItems?.first { $0.name == "gid" }?.value ?? hashGid ?? "0"
+    return (id, gid)
+  }
 
+  public static func dataFeedURL(for sheetURL: String) throws -> URL {
+    let (id, gid) = try sheetParts(of: sheetURL)
     var feed = URLComponents()
     feed.scheme = "https"
     feed.host = "docs.google.com"
@@ -283,6 +288,22 @@ public enum PracticeSheet {
       URLQueryItem(name: "range", value: "A:E"),
     ]
     guard let result = feed.url else {
+      throw PracticeSheetError(.invalidSource, "Enter a valid Google Sheets sharing URL")
+    }
+    return result
+  }
+
+  /// The Practice Log's tab in Google Sheets, rebuilt from its parts rather
+  /// than opened as saved, so only a docs.google.com https URL is opened.
+  /// Port of `buildSheetViewUrl`.
+  public static func viewURL(for sheetURL: String) throws -> URL {
+    let (id, gid) = try sheetParts(of: sheetURL)
+    var view = URLComponents()
+    view.scheme = "https"
+    view.host = "docs.google.com"
+    view.path = "/spreadsheets/d/\(id)/edit"
+    view.fragment = "gid=\(gid)"
+    guard let result = view.url else {
       throw PracticeSheetError(.invalidSource, "Enter a valid Google Sheets sharing URL")
     }
     return result

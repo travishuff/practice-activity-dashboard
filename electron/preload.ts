@@ -8,6 +8,7 @@ const practiceAPI: PracticeAPI = {
   ),
   getPracticeData: () => ipcRenderer.invoke("practice:get-data"),
   openSharingHelp: () => ipcRenderer.invoke("practice:open-sharing-help"),
+  openPracticeLog: () => ipcRenderer.invoke("practice:open-sheet"),
   getUpdateStatus: () => ipcRenderer.invoke("updates:get-status"),
   onUpdateStatus: listener => {
     const handler = (_event: Electron.IpcRendererEvent, status: UpdateStatus) => listener(status);

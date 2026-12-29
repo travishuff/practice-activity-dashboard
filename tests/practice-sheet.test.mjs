@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   buildSheetDataFeed,
+  buildSheetViewUrl,
   calculateTotalHours,
   fetchPracticePayload,
   parseGvizRows,
@@ -224,6 +225,21 @@ test("Google Sheets sharing URLs become A:E feeds", () => {
   );
   assert.throws(
     () => buildSheetDataFeed("https://example.com/not-a-sheet"),
+    error => error instanceof PracticeSheetError && error.code === "invalid_source",
+  );
+});
+
+test("Google Sheets sharing URLs open as their tab in Google Sheets", () => {
+  assert.equal(
+    buildSheetViewUrl("https://docs.google.com/spreadsheets/d/example-sheet/edit?usp=sharing#gid=42"),
+    "https://docs.google.com/spreadsheets/d/example-sheet/edit#gid=42",
+  );
+  assert.equal(
+    buildSheetViewUrl("http://docs.google.com/spreadsheets/d/example-sheet/view"),
+    "https://docs.google.com/spreadsheets/d/example-sheet/edit#gid=0",
+  );
+  assert.throws(
+    () => buildSheetViewUrl("https://example.com/spreadsheets/d/example-sheet"),
     error => error instanceof PracticeSheetError && error.code === "invalid_source",
   );
 });

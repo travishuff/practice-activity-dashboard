@@ -147,9 +147,14 @@ export default function ActivityDashboard({
           <span className="brand-title" title={appTitle}>{appTitle}</span>
         </a>
         <UpdateButton />
-        <button className="settings-button" type="button" onClick={() => void onChangeSheet()} disabled={isRefreshing}>
-          Change Practice Log
-        </button>
+        <div className="sheet-actions">
+          <button className="settings-button" type="button" onClick={() => void onChangeSheet()} disabled={isRefreshing}>
+            Change Practice Log
+          </button>
+          <button className="settings-button" type="button" onClick={() => void window.practiceAPI.openPracticeLog()}>
+            Go to Practice Log
+          </button>
+        </div>
       </header>
       <section className="activity-card" id="activity">
         <div className="card-head">

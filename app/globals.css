@@ -256,13 +256,22 @@ button:disabled {
   color: var(--ink);
 }
 
-.settings-button {
+/* Change Practice Log above Go to Practice Log, at one width, on the right of
+   the top bar. Slimmer than a lone button so both fit its height. */
+.sheet-actions {
   flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   margin-left: auto;
 }
 
+.sheet-actions .settings-button {
+  padding-block: 7px;
+}
+
 /* Shown only when an update has downloaded. It takes over the push to the
-   right edge, and Change Practice Log sits beside it. */
+   right edge, and the Practice Log buttons sit beside it. */
 .update-button {
   flex: 0 0 auto;
   margin-left: auto;
@@ -275,7 +284,7 @@ button:disabled {
   font-weight: 700;
 }
 
-.update-button + .settings-button {
+.update-button + .sheet-actions {
   margin-left: 10px;
 }
 
@@ -977,8 +986,12 @@ footer small {
     font-size: 14px;
   }
 
-  .settings-button {
-    padding: 8px 10px;
+  .sheet-actions {
+    gap: 4px;
+  }
+
+  .sheet-actions .settings-button {
+    padding: 6px 10px;
     font-size: 11px;
   }
 
