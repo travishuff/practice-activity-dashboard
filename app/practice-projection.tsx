@@ -17,10 +17,6 @@ function hourCount(hours: number) {
   return `${hours} ${hours === 1 ? "hour" : "hours"}`;
 }
 
-/**
- * "What if" calculator: how the daily average would move after more days of
- * practice at a given number of hours per day.
- */
 export default function PracticeProjection({ summary }: { summary: RollingPracticeSummary }) {
   const id = useId();
   const daysId = `${id}-days`;

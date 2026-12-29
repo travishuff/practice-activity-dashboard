@@ -64,8 +64,6 @@ struct DashboardView: View {
     }
   }
 
-  // MARK: Heatmap
-
   private func heatmapCard(_ summary: PracticeSummary) -> some View {
     let weeks = ActivityGrid.period(summary)
     let selected = selectedDate.flatMap { date in summary.days.first { $0.date == date } }
@@ -132,8 +130,6 @@ struct DashboardView: View {
     .foregroundStyle(Theme.muted)
     .accessibilityHidden(true)
   }
-
-  // MARK: Stats
 
   private func statsCards(_ summary: PracticeSummary, totalHours: Double) -> some View {
     VStack(spacing: 12) {

@@ -36,7 +36,6 @@ export function releaseVersion(releaseName: unknown) {
   return match ? match[1] : null;
 }
 
-/** The version passed as `--update-available=1.9.9`, or null. */
 export function devUpdateVersion(argv: readonly string[]) {
   const flag = argv.find(argument => argument.startsWith(DEV_UPDATE_FLAG));
   return flag ? releaseVersion(flag.slice(DEV_UPDATE_FLAG.length)) : null;

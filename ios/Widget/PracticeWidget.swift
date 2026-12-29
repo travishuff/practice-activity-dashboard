@@ -51,8 +51,6 @@ struct PracticeWidgetView: View {
   }
 }
 
-// MARK: - Pieces
-
 private struct Stat: View {
   var label: String
   var value: String
@@ -90,8 +88,6 @@ private struct StreakLabelStyle: LabelStyle {
     }
   }
 }
-
-// MARK: - Families
 
 private struct SmallView: View {
   var summary: PracticeSummary

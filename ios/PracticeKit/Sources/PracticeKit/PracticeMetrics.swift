@@ -24,7 +24,6 @@ public struct PracticeSummary: Equatable, Sendable {
   public var daily: RangeStats
   public var streaks: RangeStats
 
-  /// Sum of minutes over elapsed days.
   public var elapsedMinutes: Double {
     days.reduce(0) { $1.elapsed ? $0 + $1.minutes : $0 }
   }

@@ -8,7 +8,6 @@ const ENV_FILES = [".env.local", ".env"];
 
 let cachedSheetUrl: string | null | undefined;
 
-/** True only when running from source; a packaged app is never in dev. */
 export function isDevEnvironment() {
   return !app.isPackaged;
 }

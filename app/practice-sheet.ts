@@ -189,7 +189,6 @@ export function calculateTotalHours(data: PracticeDay[]) {
   return data.reduce((sum, day) => sum + day.minutes, 0) / 60;
 }
 
-/** The spreadsheet and tab a Google Sheets sharing URL points at. */
 function parseSheetUrl(sheetUrl: string) {
   let url: URL;
   try {

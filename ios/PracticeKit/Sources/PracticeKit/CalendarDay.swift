@@ -74,7 +74,7 @@ public enum CalendarDay {
     monthNames[components(key).month - 1]
   }
 
-  // MARK: - Civil date arithmetic (Howard Hinnant's algorithms)
+  // Howard Hinnant's civil date algorithms.
 
   private static func isValid(year: Int, month: Int, day: Int) -> Bool {
     guard year >= 100, (1...12).contains(month), day >= 1 else { return false }

@@ -84,8 +84,6 @@ public struct ParsedPracticeLog: Equatable, Sendable {
 /// Port of app/practice-sheet.ts. The rules are documented in AGENTS.md under
 /// "Parser rules"; keep the two implementations in step.
 public enum PracticeSheet {
-  // MARK: Cells
-
   /// JavaScript's `Number(raw)`, restricted to finite results.
   static func cellNumber(_ cell: SheetCell?) -> Double? {
     switch cell?.v {
@@ -145,8 +143,6 @@ public enum PracticeSheet {
     return String(value)
   }
 
-  // MARK: Response
-
   private struct Envelope: Decodable {
     struct Table: Decodable { var rows: [SheetRow] }
     var table: Table
@@ -165,8 +161,6 @@ public enum PracticeSheet {
       throw PracticeSheetError(.invalidSource, "Google Sheets returned an invalid response")
     }
   }
-
-  // MARK: Days
 
   public static func parsePracticeDays(_ rows: [SheetRow]) throws -> ParsedPracticeLog {
     struct Header {
@@ -255,9 +249,6 @@ public enum PracticeSheet {
     data.reduce(0) { $0 + $1.minutes } / 60
   }
 
-  // MARK: Feed URL
-
-  /// The spreadsheet and tab a Google Sheets sharing URL points at.
   private static func sheetParts(of sheetURL: String) throws -> (id: String, gid: String) {
     guard let url = URLComponents(string: sheetURL.trimmingCharacters(in: .whitespacesAndNewlines)),
           url.scheme == "https" || url.scheme == "http"

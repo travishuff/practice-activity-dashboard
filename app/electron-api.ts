@@ -20,7 +20,6 @@ export interface PracticeAPI {
   configurePracticeLog(sheetUrl: string, userName?: string): Promise<PracticeResult>;
   getPracticeData(): Promise<PracticeResult>;
   openSharingHelp(): Promise<void>;
-  /** Opens the configured Practice Log in the default browser. */
   openPracticeLog(): Promise<void>;
   getUpdateStatus(): Promise<UpdateStatus>;
   /** Returns a function that stops listening. */
