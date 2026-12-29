@@ -191,6 +191,33 @@ A `release: patch|minor|major` label on a merged pull request cuts a release
   requests from forks cannot, so the job skips them. Removing the label by
   hand from a non-release pull request just brings it back.
 
+### Label the pull requests you open
+
+When you open a pull request, choose its release level and set the label in the
+same command:
+
+```bash
+gh pr create --label "release: minor" …
+```
+
+Judge what someone running the installed Mac app would receive, not the size
+of the diff:
+
+- **`release: major`**: they lose something or must act. A removed feature,
+  saved settings the new version cannot read, a dropped macOS version, a
+  changed sheet layout.
+- **`release: minor`**: a new capability they can see or use.
+- **`release: patch`**: a fix, a visible tweak, or a change to dependencies or
+  internals that ships in the app.
+- **No label**: nothing in the Mac app changes. Docs, tests, CI, comments, and
+  anything only in `ios/`, which is installed from Xcode. The workflow adds
+  `Don't Deploy`; do not add it yourself.
+
+Between two levels, choose the lower. Set only one: `release-label.yml` fails
+on two. If later commits change the answer, swap the label, unless the user
+has changed it since. Merging a labeled pull request publishes it to every
+installed copy, so tell the user which level you chose and why.
+
 ## Auto-update
 
 Installed copies update through Electron's `autoUpdater` (Squirrel) against

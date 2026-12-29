@@ -278,7 +278,9 @@ Git tags such as `v1.4.1`:
 - major (`1.0.0`) for incompatible changes; `1.0.0` also marks the first stable release
 
 To release, add one of the labels `release: patch`, `release: minor` or
-`release: major` to a pull request before merging it. On merge,
+`release: major` to a pull request before merging it. Claude Code sets the
+label on the pull requests it opens, following the rules in
+[AGENTS.md](AGENTS.md), so check it before you merge. On merge,
 [`release-label.yml`](.github/workflows/release-label.yml) runs
 [`scripts/bump-version.mjs`](scripts/bump-version.mjs), which updates the
 version in `package.json`, `app/version.ts` and the README download links. It
