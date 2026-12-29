@@ -12,6 +12,7 @@ import {
   configurePracticeLog,
   getPracticeData,
   getSetupStatus,
+  practiceLogViewUrl,
 } from "./practice-service";
 import {
   automaticChecksEnabled,
@@ -99,6 +100,14 @@ function registerIpcHandlers() {
   ipcMain.handle("practice:open-sharing-help", async event => {
     requireTrustedSender(event);
     await shell.openExternal(SHARING_HELP_URL);
+  });
+
+  // The renderer names no URL: main opens the saved Practice Log, so a
+  // compromised page cannot use this to open anything else.
+  ipcMain.handle("practice:open-sheet", async event => {
+    requireTrustedSender(event);
+    const url = await practiceLogViewUrl();
+    if (url) await shell.openExternal(url);
   });
 
   ipcMain.handle("updates:get-status", event => {

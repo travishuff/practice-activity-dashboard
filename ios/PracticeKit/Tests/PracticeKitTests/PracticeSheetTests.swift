@@ -128,6 +128,20 @@ struct PracticeSheetTests {
     }
   }
 
+  @Test func sharingURLsOpenAsTheirTabInGoogleSheets() throws {
+    #expect(
+      try PracticeSheet.viewURL(for: "https://docs.google.com/spreadsheets/d/example-sheet/edit?usp=sharing#gid=42").absoluteString
+        == "https://docs.google.com/spreadsheets/d/example-sheet/edit#gid=42"
+    )
+    #expect(
+      try PracticeSheet.viewURL(for: "http://docs.google.com/spreadsheets/d/example-sheet/view").absoluteString
+        == "https://docs.google.com/spreadsheets/d/example-sheet/edit#gid=0"
+    )
+    #expect(throws: PracticeSheetError(.invalidSource, "The URL must be a Google Sheets sharing URL")) {
+      try PracticeSheet.viewURL(for: "https://example.com/spreadsheets/d/example-sheet")
+    }
+  }
+
   @Test func displayedDatesAreReadWhenTheRawValueIsMissing() {
     #expect(PracticeSheet.parseDate(SheetCell(f: "1/3/2026")) == "2026-01-03")
     #expect(PracticeSheet.parseDate(SheetCell(f: "9-7-25")) == "2025-09-07")

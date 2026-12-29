@@ -189,7 +189,8 @@ export function calculateTotalHours(data: PracticeDay[]) {
   return data.reduce((sum, day) => sum + day.minutes, 0) / 60;
 }
 
-export function buildSheetDataFeed(sheetUrl: string) {
+/** The spreadsheet and tab a Google Sheets sharing URL points at. */
+function parseSheetUrl(sheetUrl: string) {
   let url: URL;
   try {
     url = new URL(sheetUrl);
@@ -207,7 +208,22 @@ export function buildSheetDataFeed(sheetUrl: string) {
 
   const hash = new URLSearchParams(url.hash.replace(/^#/, ""));
   const gid = url.searchParams.get("gid") ?? hash.get("gid") ?? "0";
-  return `https://docs.google.com/spreadsheets/d/${encodeURIComponent(id)}/gviz/tq?tqx=out:json&gid=${encodeURIComponent(gid)}&range=A:E`;
+  return { id: encodeURIComponent(id), gid: encodeURIComponent(gid) };
+}
+
+export function buildSheetDataFeed(sheetUrl: string) {
+  const { id, gid } = parseSheetUrl(sheetUrl);
+  return `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:json&gid=${gid}&range=A:E`;
+}
+
+/**
+ * The Practice Log's tab in Google Sheets, rebuilt from its parts rather than
+ * opened as saved, so only a docs.google.com https URL ever reaches the
+ * browser.
+ */
+export function buildSheetViewUrl(sheetUrl: string) {
+  const { id, gid } = parseSheetUrl(sheetUrl);
+  return `https://docs.google.com/spreadsheets/d/${id}/edit#gid=${gid}`;
 }
 
 export async function fetchPracticePayload(

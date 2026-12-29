@@ -1,6 +1,7 @@
 import type { PracticeResult, SetupStatus } from "../app/electron-api";
 import {
   buildSheetDataFeed,
+  buildSheetViewUrl,
   fetchPracticePayload,
   PracticeSheetError,
 } from "../app/practice-sheet";
@@ -55,6 +56,12 @@ export async function getSetupStatus(): Promise<SetupStatus> {
     sheetUrl: settings?.sheetUrl ?? null,
     userName: settings?.userName ?? null,
   };
+}
+
+/** The configured Practice Log in Google Sheets, or null if there is none. */
+export async function practiceLogViewUrl(): Promise<string | null> {
+  const settings = await resolveSettings();
+  return settings ? buildSheetViewUrl(settings.sheetUrl) : null;
 }
 
 export async function configurePracticeLog(
