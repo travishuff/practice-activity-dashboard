@@ -199,7 +199,6 @@ export async function checkForUpdatesNow() {
   check();
 }
 
-/** The Update button: show what's new and offer to restart into it. */
 export async function installUpdate() {
   if (!status.ready) return;
   const name = status.version

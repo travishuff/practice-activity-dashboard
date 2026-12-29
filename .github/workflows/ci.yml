@@ -6,7 +6,6 @@ on:
   pull_request:
   workflow_dispatch:
 
-# A new push to a branch supersedes any run still in flight for it.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -35,9 +34,6 @@ jobs:
       ELECTRON_SKIP_BINARY_DOWNLOAD: 1
 
     steps:
-      # These majors run on the node24 action runtime. Older ones target
-      # node20, which GitHub deprecated and now force-runs on node24 with a
-      # warning on every job.
       - uses: actions/checkout@v7
 
       # Must precede setup-node so its pnpm cache lookup can find the binary.

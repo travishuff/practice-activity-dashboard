@@ -14,7 +14,6 @@ import { PRACTICE_PERIOD_DAYS } from "../app/practice-data";
 const SMOKE_TEST_FLAG = "--smoke-test=";
 const TIMEOUT_MS = 30_000;
 
-/** The settings folder passed with --smoke-test=<dir>, or null when not testing. */
 export const smokeTestDirectory = (() => {
   const argument = process.argv.find(value => value.startsWith(SMOKE_TEST_FLAG));
   return argument?.slice(SMOKE_TEST_FLAG.length) || null;

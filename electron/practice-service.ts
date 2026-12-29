@@ -58,7 +58,6 @@ export async function getSetupStatus(): Promise<SetupStatus> {
   };
 }
 
-/** The configured Practice Log in Google Sheets, or null if there is none. */
 export async function practiceLogViewUrl(): Promise<string | null> {
   const settings = await resolveSettings();
   return settings ? buildSheetViewUrl(settings.sheetUrl) : null;

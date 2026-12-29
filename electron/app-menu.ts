@@ -1,6 +1,5 @@
 import { app, Menu, type MenuItemConstructorOptions } from "electron";
 
-/** Electron's default macOS menu, plus the update commands in the app menu. */
 export function installAppMenu(updates: {
   automaticChecks: boolean;
   checkForUpdates: () => void;

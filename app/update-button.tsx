@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import type { UpdateStatus } from "./electron-api";
 
-/** Appears once an update has downloaded; hidden the rest of the time. */
 export default function UpdateButton() {
   const [status, setStatus] = useState<UpdateStatus>({ ready: false });
 
