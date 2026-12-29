@@ -6,11 +6,10 @@ name: Don't Deploy label
 # marker: release-label.yml decides from the release labels alone.
 
 on:
-  # pull_request_target, not pull_request, so that pull requests from
-  # Dependabot get a token that can label them. It runs this file as it is on
-  # main and never checks out the pull request's code, which is what keeps
-  # pull_request_target safe.
-  pull_request_target:
+  # pull_request, not pull_request_target: GitHub blocks pull_request_target
+  # on public repositories by default. Dependabot's pull requests still get a
+  # write token, because the job asks for one below.
+  pull_request:
     types: [opened, reopened, labeled, unlabeled]
 
 permissions: {}
@@ -23,6 +22,9 @@ concurrency:
 jobs:
   label:
     name: Don't Deploy label
+    # A pull request from a fork gets a read-only token whatever this asks
+    # for, so labeling would fail. Skip it instead of reporting a failure.
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
