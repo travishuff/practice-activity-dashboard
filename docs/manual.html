@@ -449,7 +449,8 @@ const art = {
     [["84 practiced", 78], ["16 off", 99], ["265 remaining", 111]].forEach(([v, x]) => text(s, x, 91.5, v, 2.2, { weight: 500 }));
     splitBar(s, 78, 93.5, 48, 1.6);
     box(s, 19, 99, 54, 17, 1.5); box(s, 75, 99, 54, 17, 1.5);
-    range(s, 23, 109, 46, ["15m", "1h 12m", "3h 5m"], ["shortest", "average", "longest"], 2.4);
+    range(s, 23, 106.5, 46, ["15m", "3h 5m"], ["shortest", "longest"], 2.4);
+    text(s, 22, 114.6, "average 1h 12m a day, days off included", 1.9, { fill: GREY });
     range(s, 79, 109, 46, ["1 day", "6 days", "21 days"], ["shortest", "average", "longest"], 2.4);
     box(s, 19, 118, 110, 14, 1.5);
     text(s, 22, 122.5, "Projected daily average", 2.4, { weight: 500 });
