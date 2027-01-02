@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Practice Activity user guide</title>
+<style>
+  :root { --ink:#000; --grey:#6f7471; --panel:#ececea; --orange:#df6414; }
+  @page { size: 210mm 148mm; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--ink);
+         -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #9a9d9b; }
+  .page { position: relative; width: 210mm; height: 148mm; overflow: hidden; background: #fff;
+          margin: 6mm auto; break-after: page; }
+  @media print { body { background: #fff; } .page { margin: 0; } }
+  svg.art { position: absolute; inset: 0; width: 210mm; height: 148mm; }
+  .at { position: absolute; left: var(--x); top: var(--y); width: var(--w); z-index: 1; }
+  .num { position: absolute; left: 10mm; top: 6mm; font-size: 30pt; font-weight: 200; line-height: 1; }
+  h2 { position: absolute; left: 30mm; top: 6mm; font-size: 30pt; font-weight: 200; line-height: 1; letter-spacing: -0.02em; }
+  .page:not(.cover)::before { content: ""; position: absolute; left: 10mm; right: 10mm; top: 21mm; border-top: 0.3mm solid var(--ink); }
+  h3 { font-size: 9.5pt; font-weight: 500; margin-bottom: 1.2mm; }
+  p, li, td { font-size: 8pt; line-height: 1.42; }
+  p + p, p + h3, ol + p, ul + p, ol + h3, ul + h3, table + h3, table + p { margin-top: 2.6mm; }
+  ol, ul { list-style: none; }
+  ol { counter-reset: s; }
+  ol li { counter-increment: s; position: relative; padding: 1.1mm 0 1.1mm 7mm; border-top: 0.2mm solid #c9cbc9; }
+  ol li::before { content: counter(s); position: absolute; left: 0; top: 1.1mm; color: var(--orange); font-weight: 500; }
+  .key li { position: relative; padding: 0.7mm 0 0.7mm 7mm; }
+  .key li b { position: absolute; left: 0; top: 0.9mm; width: 4.2mm; height: 4.2mm; border-radius: 50%;
+              background: var(--ink); color: #fff; font-size: 6.5pt; font-weight: 500; text-align: center; line-height: 4.2mm; }
+  strong { font-weight: 600; }
+  table { border-collapse: collapse; width: 100%; }
+  td { vertical-align: top; padding: 1mm 2mm 1mm 0; border-top: 0.2mm solid #c9cbc9; }
+  .contents td { padding-top: 0.45mm; padding-bottom: 0.45mm; }
+  .note { border-left: 1mm solid var(--orange); padding-left: 2.5mm; }
+  code { font-family: Menlo, monospace; font-size: 6.8pt; }
+  .folio { position: absolute; bottom: 5mm; font-size: 6.5pt; color: var(--grey); }
+  .folio.l { left: 10mm; } .folio.r { right: 10mm; color: var(--ink); }
+</style>
+</head>
+<body>
+
+<!-- 1 cover -->
+<section class="page cover">
+  <svg class="art" viewBox="0 0 210 148" data-draw="cover" role="img" aria-label="A year of practice drawn as a panel of 365 round keys with two dials"></svg>
+</section>
+
+<!-- 2 contents -->
+<section class="page">
+  <span class="num">0</span><h2>overview</h2>
+  <div class="at" style="--x:10mm;--y:27mm;--w:88mm">
+    <p>practice activity reads your Mark Walker <strong>Practice Log</strong> in Google Sheets and shows a 365-day year of practice: which days you played, for how long, and what you worked on.</p>
+    <p>you write in the sheet. the app only reads it.</p>
+  </div>
+  <div class="at contents" style="--x:112mm;--y:27mm;--w:88mm">
+    <table>
+      <tr><td>1</td><td>install and update</td><td>3</td></tr>
+      <tr><td>2</td><td>connect your sheet</td><td>4</td></tr>
+      <tr><td>3</td><td>the dashboard</td><td>5</td></tr>
+      <tr><td>4</td><td>the heatmap</td><td>6</td></tr>
+      <tr><td>5</td><td>the numbers</td><td>7</td></tr>
+      <tr><td>6</td><td>projection</td><td>8</td></tr>
+      <tr><td>7</td><td>logging practice</td><td>9</td></tr>
+      <tr><td>8</td><td>iPhone</td><td>10</td></tr>
+      <tr><td>9</td><td>widgets</td><td>11</td></tr>
+      <tr><td>10</td><td>when something is off</td><td>12</td></tr>
+    </table>
+  </div>
+  <svg class="art" viewBox="0 0 210 148" data-draw="flow" role="img" aria-label="Google Sheets feeds the Mac app, the iPhone app and the widgets"></svg>
+</section>
+
+<!-- 3 install -->
+<section class="page">
+  <span class="num">1</span><h2>install and update</h2>
+  <div class="at" style="--x:10mm;--y:27mm;--w:88mm">
+    <h3>on a Mac</h3>
+    <ol>
+      <li>download the <code>.dmg</code> from the link at the top of the project's README.</li>
+      <li>open it and drag <strong>Practice Activity</strong> into <strong>Applications</strong>.</li>
+      <li>open the app. it asks for your sheet.</li>
+    </ol>
+    <p>one download works on Apple silicon and Intel. you need nothing else installed.</p>
+  </div>
+  <div class="at" style="--x:112mm;--y:27mm;--w:88mm">
+    <h3>updates</h3>
+    <p>the app checks shortly after it opens and about once a day, and downloads new versions in the background. when one is ready, a blue button appears at the top of the window.</p>
+    <p>click it, then choose <strong>Restart Now</strong>, or <strong>Later</strong> to install the next time you open the app.</p>
+    <p>in the <strong>Practice Activity</strong> menu, <strong>Check for Updates…</strong> checks now, and <strong>Check for Updates Automatically</strong> turns background checks off.</p>
+  </div>
+  <svg class="art" viewBox="0 0 210 148" data-draw="install" role="img" aria-label="Drag the app into Applications. A blue update button appears when a new version is ready."></svg>
+</section>
+
+<!-- 4 connect -->
+<section class="page">
+  <span class="num">2</span><h2>connect your sheet</h2>
+  <div class="at" style="--x:10mm;--y:27mm;--w:88mm">
+    <h3>in Google Sheets</h3>
+    <ol>
+      <li>open your Practice Log on the tab you log in.</li>
+      <li>click <strong>Share</strong>.</li>
+      <li>under <strong>General access</strong>, choose <strong>Anyone with the link</strong>.</li>
+      <li>keep the role <strong>Viewer</strong>, then <strong>Copy link</strong>.</li>
+    </ol>
+    <h3>in the app</h3>
+    <ol>
+      <li>add your name if you want it in the heading.</li>
+      <li>paste the link and choose <strong>Connect Practice Log</strong>. the app tests it before saving.</li>
+    </ol>
+  </div>
+  <div class="at" style="--x:112mm;--y:108mm;--w:88mm">
+    <p class="note"><strong>who can see it.</strong> anyone with the link can read the sheet, including what you practiced. viewers cannot edit it. some work or school Google accounts do not allow link sharing.</p>
+    <p>to switch sheets, use <strong>Change Practice Log</strong>. the last good copy is kept on your device for when you are offline.</p>
+  </div>
+  <svg class="art" viewBox="0 0 210 148" data-draw="connect" role="img" aria-label="The setup form with a name field, a link field and a connect button"></svg>
+</section>
+
+<!-- 5 dashboard -->
+<section class="page">
+  <span class="num">3</span><h2>the dashboard</h2>
+  <svg class="art" viewBox="0 0 210 148" data-draw="dashboard" role="img" aria-label="The Mac dashboard with nine numbered parts"></svg>
+  <div class="at" style="--x:144mm;--y:26mm;--w:57mm">
+    <ul class="key">
+      <li><b>1</b><p>heading, with your name</p></li>
+      <li><b>2</b><p><strong>Change Practice Log</strong></p></li>
+      <li><b>3</b><p><strong>Go to Practice Log</strong> opens the sheet where you left off</p></li>
+      <li><b>4</b><p><strong>Refresh</strong> reads the sheet again. nothing refreshes on its own</p></li>
+      <li><b>5</b><p>your year, one square a day</p></li>
+      <li><b>6</b><p>total practice time</p></li>
+      <li><b>7</b><p>days practiced, off and remaining</p></li>
+      <li><b>8</b><p>daily time and streaks</p></li>
+      <li><b>9</b><p>projected daily average</p></li>
+      <li><b>10</b><p>when the sheet was last read</p></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 6 heatmap -->
+<section class="page">
+  <span class="num">4</span><h2>the heatmap</h2>
+  <svg class="art" viewBox="0 0 210 148" data-draw="heatmap" role="img" aria-label="Five colour levels by minutes practiced, and the card shown when pointing at a day"></svg>
+  <div class="at" style="--x:10mm;--y:104mm;--w:58mm">
+    <h3>read it</h3>
+    <p>each column is a week, Sunday at the top. the year starts at day 1 of your log and runs 365 days. darker means more time.</p>
+  </div>
+  <div class="at" style="--x:76mm;--y:104mm;--w:58mm">
+    <h3>point at a day</h3>
+    <p>a card shows the date, the time and the items you practiced.</p>
+  </div>
+  <div class="at" style="--x:142mm;--y:104mm;--w:58mm">
+    <h3>select a day</h3>
+    <p>click a square to keep its date and total under the heatmap.</p>
+  </div>
+</section>
+
+<!-- 7 numbers -->
+<section class="page">
+  <span class="num">5</span><h2>the numbers</h2>
+  <svg class="art" viewBox="0 0 210 148" data-draw="numbers" role="img" aria-label="Practiced plus off plus remaining equals 365. Shortest, average and longest on a line."></svg>
+  <div class="at" style="--x:10mm;--y:62mm;--w:88mm">
+    <h3>365-day activity</h3>
+    <p><strong>practiced</strong> is every day so far with time logged. <strong>off</strong> is every day so far without, including blank or missing ones. <strong>remaining</strong> is tomorrow to day 365. the three always add up to 365.</p>
+    <p>today counts as off until you log it.</p>
+  </div>
+  <div class="at" style="--x:112mm;--y:62mm;--w:88mm">
+    <h3>daily practice time</h3>
+    <p><strong>shortest</strong> and <strong>longest</strong> look only at days you practiced. <strong>average</strong> spans every day so far, days off as zero. so the average can be lower than your shortest day. that is correct.</p>
+  </div>
+  <div class="at" style="--x:10mm;--y:108mm;--w:88mm">
+    <h3>total practice time</h3>
+    <p>every minute in your log.</p>
+  </div>
+  <div class="at" style="--x:112mm;--y:108mm;--w:88mm">
+    <h3>practice streaks</h3>
+    <p>a streak is a run of practice days in a row. the Mac shows your shortest, average and longest. iPhone shows current, average and longest.</p>
+  </div>
+</section>
+
+<!-- 8 projection -->
+<section class="page">
+  <span class="num">6</span><h2>projection</h2>
+  <svg class="art" viewBox="0 0 210 148" data-draw="projection" role="img" aria-label="Two sliders, additional days and hours per day, give a new average"></svg>
+  <div class="at" style="--x:10mm;--y:106mm;--w:88mm">
+    <p>at the bottom of the Mac dashboard. set how many more days, and how long on each, to see what your daily average would become.</p>
+  </div>
+  <div class="at" style="--x:112mm;--y:106mm;--w:88mm">
+    <p>days go from 0 to 30. hours go from 0 to 8 in quarter hours. days at 0 hours count as days off. nothing here changes your sheet.</p>
+    <p>the example: day 100, averaging 1 h 12 m. 30 more days at 2 hours gives 1 h 23 m.</p>
+  </div>
+</section>
+
+<!-- 9 logging -->
+<section class="page">
+  <span class="num">7</span><h2>logging practice</h2>
+  <svg class="art" viewBox="0 0 210 148" data-draw="sheet" role="img" aria-label="Sheet layout: a day row with day number and date, then item rows with minutes in column E"></svg>
+  <div class="at" style="--x:10mm;--y:100mm;--w:88mm">
+    <h3>how the sheet is read</h3>
+    <ul class="key">
+      <li><b>1</b><p>a day row: day number 1 to 365 in column A, date in B</p></li>
+      <li><b>2</b><p>item rows under it: what you practiced in C</p></li>
+      <li><b>3</b><p>minutes in E. blank means zero. the day's total is their sum</p></li>
+    </ul>
+  </div>
+  <div class="at" style="--x:112mm;--y:100mm;--w:88mm">
+    <h3>go to practice log</h3>
+    <p>opens your sheet at the latest day that has minutes, with that day selected. it reads the sheet as you click, so give it a second or two. if it cannot, or nothing is logged yet, the sheet opens at the top.</p>
+    <p>log your minutes, then press <strong>Refresh</strong>.</p>
+  </div>
+</section>
+
+<!-- 10 iphone -->
+<section class="page">
+  <span class="num">8</span><h2>iPhone</h2>
+  <svg class="art" viewBox="0 0 210 148" data-draw="phone" role="img" aria-label="The iPhone app with four numbered parts"></svg>
+  <div class="at" style="--x:72mm;--y:27mm;--w:60mm">
+    <ul class="key">
+      <li><b>1</b><p>options: <strong>Refresh</strong>, <strong>Change Practice Log</strong>, <strong>Go to Practice Log</strong>, <strong>Disconnect</strong></p></li>
+      <li><b>2</b><p>tap a day for its date, time and items. swipe sideways for other months</p></li>
+      <li><b>3</b><p>today and total</p></li>
+      <li><b>4</b><p>activity, daily time and streaks</p></li>
+    </ul>
+    <p>pull down to refresh.</p>
+    <p class="note">install the Google Sheets app to have <strong>Go to Practice Log</strong> land on your latest day. Safari shows the top of the sheet instead.</p>
+  </div>
+  <div class="at" style="--x:140mm;--y:27mm;--w:60mm">
+    <h3>install</h3>
+    <p>the iPhone app is built on your own Mac with Xcode. it is not part of the Mac download. you need XcodeGen and an Apple developer team.</p>
+    <ol>
+      <li>add your team ID to the project.</li>
+      <li>run <code>pnpm ios:project</code>.</li>
+      <li>turn on Developer Mode on the phone.</li>
+      <li>open the project, pick your phone, press ⌘R.</li>
+      <li>paste your sheet link and connect.</li>
+    </ol>
+    <p>full steps are in <code>ios/README.md</code>. with a free Apple account the app stops opening after 7 days; build it again to renew.</p>
+  </div>
+</section>
+
+<!-- 11 widgets -->
+<section class="page">
+  <span class="num">9</span><h2>widgets</h2>
+  <svg class="art" viewBox="0 0 210 148" data-draw="widgets" role="img" aria-label="Small, medium and large Home Screen widgets and three Lock Screen widgets"></svg>
+  <div class="at" style="--x:10mm;--y:117mm;--w:58mm">
+    <h3>add to Home Screen</h3>
+    <p>touch and hold the screen, tap <strong>Edit</strong>, <strong>Add Widget</strong>, search <strong>Practice</strong>, pick a size.</p>
+  </div>
+  <div class="at" style="--x:76mm;--y:117mm;--w:58mm">
+    <h3>add to Lock Screen</h3>
+    <p>touch and hold it, tap <strong>Customize</strong>, <strong>Lock Screen</strong>, then the widget area.</p>
+  </div>
+  <div class="at" style="--x:142mm;--y:117mm;--w:58mm">
+    <h3>freshness</h3>
+    <p>iOS decides when widgets refresh. open the app to update them right away.</p>
+  </div>
+</section>
+
+<!-- 12 troubleshooting -->
+<section class="page">
+  <span class="num">10</span><h2 style="left:32mm">when something is off</h2>
+  <div class="at" style="--x:10mm;--y:26mm;--w:92mm">
+    <h3>messages</h3>
+    <table>
+      <tr><td style="width:46%">not shared as Anyone with the link · Viewer</td><td>redo the sharing steps in section 2.</td></tr>
+      <tr><td>live sheet is temporarily unavailable</td><td>check your connection, then <strong>Try again</strong>, or pull down on iPhone. until then you see the last good copy.</td></tr>
+      <tr><td>enter a valid Google Sheets sharing URL</td><td>paste the whole link from <strong>Copy link</strong>.</td></tr>
+      <tr><td>the URL must be a Google Sheets sharing URL</td><td>the link must start with docs.google.com/spreadsheets.</td></tr>
+      <tr><td>no dated practice days were found</td><td>check the tab, and date at least one day.</td></tr>
+    </table>
+    <h3>numbers look wrong</h3>
+    <p>press <strong>Refresh</strong>. check that minutes are in column E, on item rows under the right day.</p>
+  </div>
+  <div class="at" style="--x:108mm;--y:26mm;--w:92mm">
+    <h3>fix these in the sheet</h3>
+    <table>
+      <tr><td style="width:46%">day appears more than once<br>date appears more than once</td><td>give every day its own number and date.</td></tr>
+      <tr><td>day has an invalid date<br>day does not match its calendar date</td><td>dates must follow the day numbers, one day apart.</td></tr>
+      <tr><td>day contains negative practice time</td><td>minutes cannot be below zero.</td></tr>
+    </table>
+    <h3>“Refresh · 1 sheet issue”</h3>
+    <p>the sheet loaded, with a warning. point at the button on the Mac, or scroll to the bottom on iPhone, to read it.</p>
+    <table>
+      <tr><td style="width:46%">ignored a row whose day column reads …</td><td>a number in column A that is not a day. that row is not counted.</td></tr>
+      <tr><td>has practice time but no date</td><td>the date was worked out from the day number. add it to the sheet.</td></tr>
+    </table>
+  </div>
+</section>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const INK = "#000", GREY = "#6f7471", PANEL = "#ececea", ORANGE = "#df6414", BLUE = "#2563eb", WHITE = "#fff";
+const LEVELS = ["#e4e6e3", "#fde2cf", "#f7b37f", "#ee8740", ORANGE], FUTURE = "#c8ceca";
+
+function el(svg, name, attrs) {
+  const node = document.createElementNS(NS, name);
+  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+  svg.appendChild(node);
+  return node;
+}
+const box = (s, x, y, w, h, r = 0, fill = "none", stroke = INK, sw = 0.3) =>
+  el(s, "rect", { x, y, width: w, height: h, rx: r, fill, stroke, "stroke-width": sw });
+const dot = (s, cx, cy, r, fill = "none", stroke = INK, sw = 0.3) =>
+  el(s, "circle", { cx, cy, r, fill, stroke, "stroke-width": sw });
+const line = (s, x1, y1, x2, y2, stroke = INK, sw = 0.3) =>
+  el(s, "line", { x1, y1, x2, y2, stroke, "stroke-width": sw, "stroke-linecap": "round" });
+function text(s, x, y, value, size = 2.8, options = {}) {
+  const node = el(s, "text", { x, y, "font-size": size, "font-weight": options.weight || 400,
+    fill: options.fill || INK, "text-anchor": options.anchor || "start" });
+  node.textContent = value;
+  return node;
+}
+/** A numbered marker at (x, y), with a leader to (tx, ty). */
+function mark(s, n, x, y, tx, ty) {
+  if (tx !== undefined) { line(s, x, y, tx, ty, INK, 0.25); dot(s, tx, ty, 0.55, INK, "none"); }
+  dot(s, x, y, 2.3, INK, "none");
+  text(s, x, y + 0.9, String(n), 2.6, { anchor: "middle", fill: WHITE, weight: 500 });
+}
+/** Made-up practice, the same every time the page is drawn. */
+function level(day) {
+  const seed = (day * 7919 + 13) % 97;
+  return seed < 16 ? 0 : seed < 40 ? 1 : seed < 70 ? 2 : seed < 90 ? 3 : 4;
+}
+function grid(s, x, y, weeks, cell, gap, elapsed, round = false) {
+  for (let day = 0; day < weeks * 7; day += 1) {
+    const cx = x + Math.floor(day / 7) * (cell + gap), cy = y + (day % 7) * (cell + gap);
+    const fill = day < elapsed ? LEVELS[level(day)] : FUTURE;
+    if (round) dot(s, cx + cell / 2, cy + cell / 2, cell / 2, fill, INK, 0.18);
+    else box(s, cx, cy, cell, cell, cell * 0.22, fill, "none");
+  }
+}
+function splitBar(s, x, y, w, h) {
+  box(s, x, y, w, h, h / 2, FUTURE, "none");
+  box(s, x, y, w * 100 / 365, h, h / 2, "#fde7d7", "none");
+  box(s, x, y, w * 84 / 365, h, h / 2, ORANGE, "none");
+}
+/** A line with a stop per value; three match the Mac's range cards. */
+function range(s, x, y, w, values, labels, size = 3) {
+  line(s, x, y, x + w, y, ORANGE, 0.5);
+  values.forEach((value, i) => {
+    const px = x + (w * i) / (values.length - 1);
+    const place = i === 0 ? 0 : i === values.length - 1 ? 2 : 1;
+    const anchor = ["start", "middle", "end"][place], tx = px + [-1.1, 0, 1.1][place];
+    dot(s, px, y, 1.1, place === 1 ? ORANGE : WHITE, ORANGE, 0.5);
+    text(s, tx, y - 3, value, size, { anchor, weight: 500 });
+    text(s, tx, y + 5, labels[i], 2.3, { anchor, fill: GREY });
+  });
+}
+function button(s, x, y, w, label, fill = "none", color = INK, size = 2.4, h = 5) {
+  box(s, x, y, w, h, 1.2, fill, fill === "none" ? INK : "none", 0.25);
+  text(s, x + w / 2, y + h / 2 + size * 0.35, label, size, { anchor: "middle", fill: color });
+}
+function folio(page, n) {
+  if (n === 1) return;
+  page.insertAdjacentHTML("beforeend",
+    `<span class="folio l">practice activity user guide</span><span class="folio r">${n}</span>`);
+}
+
+const art = {
+  cover(s) {
+    text(s, 9, 26, "practice activity", 20, { weight: 200 }).setAttribute("letter-spacing", "-0.5");
+    text(s, 10, 36, "user guide", 7, { weight: 300 });
+    text(s, 200, 36, "for Mac and iPhone", 4, { anchor: "end", weight: 300 });
+    box(s, 10, 45, 190, 82, 5, PANEL, INK, 0.45);
+    for (const [x, y] of [[14, 49], [196, 49], [14, 123], [196, 123]]) {
+      dot(s, x, y, 1.4, WHITE); line(s, x - 0.9, y + 0.9, x + 0.9, y - 0.9);
+    }
+    grid(s, 17, 55, 53, 2.75, 0.58, 142, true);
+    box(s, 17, 84, 74, 33, 2, WHITE);
+    text(s, 21, 91, "day", 3, { fill: GREY });
+    text(s, 21, 111, "142", 21, { weight: 200 });
+    text(s, 87, 111, "of 365", 4, { anchor: "end", weight: 300 });
+    [["days", 118], ["hours", 150]].forEach(([label, x], i) => {
+      dot(s, x, 100, 13, WHITE, INK, 0.45);
+      dot(s, x, 100, 8.5, i ? ORANGE : WHITE, INK, 0.35);
+      const a = i ? -0.6 : -2.3;
+      line(s, x, 100, x + Math.cos(a) * 8.5, 100 + Math.sin(a) * 8.5, INK, 0.8);
+      text(s, x, 119, label, 3, { anchor: "middle" });
+    });
+    for (let i = 0; i < 24; i += 1) dot(s, 171 + (i % 6) * 4.4, 91 + Math.floor(i / 6) * 4.4, 0.9, INK, "none");
+    dot(s, 182, 113, 3.4, ORANGE, INK, 0.35);
+    text(s, 10, 139, "reads your Practice Log from Google Sheets", 3.2, { weight: 300 });
+  },
+  flow(s) {
+    const y = 92;
+    box(s, 10, y, 46, 34, 2, WHITE, INK, 0.4);
+    for (let r = 1; r < 6; r += 1) line(s, 10, y + r * 5.66, 56, y + r * 5.66, GREY, 0.2);
+    for (const x of [18, 44]) line(s, x, y, x, y + 34, GREY, 0.2);
+    text(s, 33, y + 41, "your sheet", 3.2, { anchor: "middle" });
+    line(s, 60, y + 17, 84, y + 17, ORANGE, 0.9);
+    el(s, "path", { d: `M84 ${y + 14} L90 ${y + 17} L84 ${y + 20} Z`, fill: ORANGE });
+    text(s, 74, y + 13, "reads", 2.8, { anchor: "middle" });
+    box(s, 96, y, 52, 32, 2, WHITE, INK, 0.4); line(s, 96, y + 5, 148, y + 5);
+    [0, 1, 2].forEach(i => dot(s, 99 + i * 2.6, y + 2.5, 0.8));
+    grid(s, 100, y + 9, 22, 1.6, 0.4, 100);
+    box(s, 100, y + 25, 21, 4); box(s, 123, y + 25, 21, 4);
+    line(s, 90, y + 32, 154, y + 32, INK, 0.6);
+    text(s, 122, y + 41, "Mac", 3.2, { anchor: "middle" });
+    box(s, 160, y - 4, 18, 38, 3.5, WHITE, INK, 0.4); box(s, 166, y - 2, 6, 1.8, 0.9, INK, "none");
+    grid(s, 163, y + 4, 7, 1.4, 0.4, 44); box(s, 163, y + 19, 12, 10, 1);
+    text(s, 169, y + 41, "iPhone", 3.2, { anchor: "middle" });
+    box(s, 182, y + 12, 18, 18, 4, WHITE, INK, 0.4);
+    grid(s, 185, y + 15, 7, 1.4, 0.4, 44);
+    text(s, 191, y + 41, "widgets", 3.2, { anchor: "middle" });
+  },
+  install(s) {
+    const y = 106;
+    box(s, 14, y, 20, 20, 5, ORANGE, INK, 0.4);
+    text(s, 24, y + 12.5, "PA", 6, { anchor: "middle", weight: 700, fill: WHITE });
+    el(s, "path", { d: `M40 ${y + 10} C 48 ${y - 2}, 60 ${y - 2}, 68 ${y + 8}`, fill: "none", stroke: INK, "stroke-width": 0.35, "stroke-dasharray": "1 1" });
+    el(s, "path", { d: `M69.5 ${y + 10} l-4 -1.4 l2.8 -2.6 Z`, fill: INK });
+    el(s, "path", { d: `M72 ${y + 2} h8 l2.5 3 h13.5 v17 h-24 Z`, fill: PANEL, stroke: INK, "stroke-width": 0.4 });
+    text(s, 84, y + 27, "Applications", 2.8, { anchor: "middle" });
+    text(s, 24, y + 27, "drag", 2.8, { anchor: "middle" });
+    box(s, 112, 104, 88, 18, 2, PANEL);
+    box(s, 116, 108, 10, 10, 2.5, ORANGE, "none");
+    text(s, 121, 114.2, "PA", 3.2, { anchor: "middle", weight: 700, fill: WHITE });
+    text(s, 129, 114.2, "Practice Activity", 3.2, { weight: 500 });
+    button(s, 165, 109.5, 31, "Update to v…", BLUE, WHITE, 2.8, 7);
+    mark(s, 1, 180.5, 129, 180.5, 118);
+    text(s, 177, 130, "ready to install", 2.8, { anchor: "end" });
+  },
+  connect(s) {
+    box(s, 112, 27, 88, 74, 4, PANEL);
+    box(s, 118, 33, 9, 9, 2.4, ORANGE, "none");
+    text(s, 122.5, 38.6, "PA", 3, { anchor: "middle", weight: 700, fill: WHITE });
+    text(s, 118, 50, "Connect your Practice Log", 4.6, { weight: 500 });
+    text(s, 118, 58, "Your name (optional)", 2.6);
+    box(s, 118, 60, 76, 7, 1.2, WHITE, INK, 0.25);
+    text(s, 118, 73, "Google Sheets URL", 2.6);
+    box(s, 118, 75, 76, 7, 1.2, WHITE, ORANGE, 0.5);
+    text(s, 120.5, 79.6, "https://docs.google.com/spreadsheets/d/…", 2.4, { fill: GREY });
+    button(s, 152, 88, 42, "Connect Practice Log", ORANGE, WHITE, 2.8, 8);
+  },
+  dashboard(s) {
+    box(s, 14, 26, 120, 112, 3, WHITE, INK, 0.45);
+    line(s, 14, 31, 134, 31);
+    [0, 1, 2].forEach(i => dot(s, 18 + i * 3, 28.5, 0.9));
+    box(s, 19, 35, 6, 6, 1.6, ORANGE, "none");
+    text(s, 27, 39.2, "Practice Activity: you", 2.6, { weight: 600 });
+    button(s, 72, 35.5, 28, "Change Practice Log", "none", INK, 2.1);
+    button(s, 102, 35.5, 27, "Go to Practice Log", "none", INK, 2.1);
+    box(s, 19, 45, 110, 34, 2, PANEL, "none");
+    text(s, 22, 50, "Daily practice", 2.8, { weight: 500 });
+    button(s, 110, 47, 16, "↻ Refresh", WHITE, INK, 2.1, 4.4);
+    grid(s, 23, 54, 53, 1.55, 0.4, 100);
+    text(s, 22, 76, "Select a day to see its total", 2, { fill: GREY });
+    LEVELS.forEach((c, i) => box(s, 111 + i * 3, 74.2, 2.2, 2.2, 0.4, c, "none"));
+    box(s, 19, 82, 54, 15, 1.5); box(s, 75, 82, 54, 15, 1.5);
+    text(s, 22, 86.5, "Total practice time", 2, { fill: GREY });
+    text(s, 22, 94, "120 hours", 4.6, { weight: 600 });
+    text(s, 78, 86.5, "365-day activity", 2, { fill: GREY });
+    [["84 practiced", 78], ["16 off", 99], ["265 remaining", 111]].forEach(([v, x]) => text(s, x, 91.5, v, 2.2, { weight: 500 }));
+    splitBar(s, 78, 93.5, 48, 1.6);
+    box(s, 19, 99, 54, 17, 1.5); box(s, 75, 99, 54, 17, 1.5);
+    range(s, 23, 109, 46, ["15m", "1h 12m", "3h 5m"], ["shortest", "average", "longest"], 2.4);
+    range(s, 79, 109, 46, ["1 day", "6 days", "21 days"], ["shortest", "average", "longest"], 2.4);
+    box(s, 19, 118, 110, 14, 1.5);
+    text(s, 22, 122.5, "Projected daily average", 2.4, { weight: 500 });
+    [24, 60].forEach(x => { line(s, x, 127.5, x + 30, 127.5, GREY, 0.6); dot(s, x + 9, 127.5, 1.3, ORANGE, "none"); });
+    text(s, 124, 128.5, "1h 12m", 4, { anchor: "end", weight: 600 });
+    text(s, 19, 135.3, "Last refreshed 9:41 AM", 2, { fill: GREY });
+    mark(s, 1, 7, 38, 19, 38);
+    mark(s, 2, 86, 25, 86, 35.5);
+    mark(s, 3, 116, 25, 116, 35.5);
+    mark(s, 4, 139, 49, 126, 49);
+    mark(s, 5, 7, 61, 23, 61);
+    mark(s, 6, 7, 90, 19, 90);
+    mark(s, 7, 139, 90, 129, 90);
+    mark(s, 8, 7, 108, 19, 108);
+    mark(s, 9, 139, 125, 129, 125);
+    mark(s, 10, 7, 134.6, 18, 134.6);
+  },
+  heatmap(s) {
+    const x = 10, y = 30, cell = 5.6, gap = 1;
+    ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].forEach((d, i) => text(s, x, y + i * (cell + gap) + 4, d, 2.6));
+    grid(s, x + 9, y, 18, cell, gap, 100);
+    const px = x + 9 + 13 * (cell + gap), py = y + 5 * (cell + gap);
+    box(s, px - 0.6, py - 0.6, cell + 1.2, cell + 1.2, 1.6, "none", INK, 0.6);
+    line(s, px + cell, py + cell / 2, 143, 60, INK, 0.3);
+    box(s, 143, 30, 57, 36, 2.5, WHITE, INK, 0.4);
+    text(s, 147, 37, "Friday, October 30", 3, { weight: 600 });
+    text(s, 147, 45, "1 hour 35 minutes", 4.2, { fill: ORANGE, weight: 500 });
+    line(s, 147, 49, 196, 49, GREY, 0.2);
+    ["Rudiments", "Jazz independence", "Reading"].forEach((item, i) => text(s, 147, 54 + i * 4.2, item, 2.8));
+    [["none", "0"], ["under 1 hour", "1–59 min"], ["1 to 2 hours", "60–119"], ["2 to 3 hours", "120–179"], ["3 hours up", "180+"]]
+      .forEach(([name, minutes], i) => {
+        const lx = 10 + i * 32;
+        box(s, lx, 83, 11, 11, 2.4, LEVELS[i], "none");
+        text(s, lx + 13, 87.5, name, 2.6, { weight: 500 });
+        text(s, lx + 13, 92, minutes, 2.4, { fill: GREY });
+      });
+    box(s, 170, 83, 11, 11, 2.4, FUTURE, "none");
+    text(s, 183, 87.5, "not yet", 2.6, { weight: 500 });
+    text(s, 183, 92, "future days", 2.4, { fill: GREY });
+  },
+  numbers(s) {
+    [["84", 10, ORANGE], ["+ 16", 25, INK], ["+ 265", 48, GREY], ["= 365", 77, INK]]
+      .forEach(([v, x, fill]) => text(s, x, 39, v, 10, { weight: 200, fill }));
+    splitBar(s, 10, 45, 98, 4);
+    text(s, 10, 55, "practiced", 2.6); text(s, 30, 55, "off", 2.6); text(s, 108, 55, "remaining", 2.6, { anchor: "end" });
+    // The average counts days off and the range does not, so it stays off the line.
+    range(s, 114, 36, 84, ["15m", "3h 5m"], ["shortest", "longest"], 5);
+    text(s, 113, 54, "1h 12m", 8, { weight: 200, fill: ORANGE });
+    text(s, 147, 54, "average a day, across all 100 days", 2.8, { fill: GREY });
+    text(s, 10, 136, "120 h", 12, { weight: 200 });
+    range(s, 114, 132, 84, ["1 day", "6 days", "21 days"], ["shortest", "average", "longest"], 4);
+    line(s, 10, 103, 200, 103, "#c9cbc9", 0.2);
+  },
+  projection(s) {
+    box(s, 10, 28, 190, 70, 4, PANEL, INK, 0.4);
+    [["additional days", 38, 1, "30 days", "0", "30"], ["hours per day", 72, 0.25, "2 hours", "0", "8"]].forEach(([label, y, at, value, lo, hi]) => {
+      text(s, 18, y, label, 3.4, { weight: 500 });
+      line(s, 18, y + 9, 108, y + 9, INK, 1);
+      for (let i = 0; i <= 16; i += 1) line(s, 18 + i * 5.625, y + 12, 18 + i * 5.625, y + 13.5, GREY, 0.25);
+      dot(s, 18 + 90 * at, y + 9, 4, ORANGE, INK, 0.45);
+      text(s, 18, y + 18, lo, 2.8, { fill: GREY }); text(s, 63, y + 18, value, 3.2, { anchor: "middle", weight: 600 });
+      text(s, 108, y + 18, hi, 2.8, { anchor: "end", fill: GREY });
+    });
+    box(s, 118, 36, 74, 54, 3, WHITE, INK, 0.4);
+    text(s, 124, 45, "new average", 3, { fill: GREY });
+    text(s, 124, 66, "1h 23m", 17, { weight: 200 });
+    text(s, 124, 74, "per day", 3.4);
+    text(s, 124, 83, "+11 minutes, across 130 days", 3, { fill: ORANGE, weight: 500 });
+  },
+  sheet(s) {
+    const x = 20, widths = [20, 30, 82, 16, 30], names = ["A", "B", "C", "D", "E"];
+    let cx = x;
+    widths.forEach((w, i) => {
+      box(s, cx, 26, w, 7, 0, PANEL, INK, 0.25);
+      text(s, cx + w / 2, 30.8, names[i], 3, { anchor: "middle", weight: 500 });
+      cx += w;
+    });
+    const rows = [["1", "9-7-26", "", ""], ["", "", "Rudiments", "45"], ["", "", "Grooves", "30"],
+                  ["2", "9-8-26", "", ""], ["", "", "Reading", "20"], ["", "", "Day off", ""]];
+    rows.forEach(([day, date, item, minutes], r) => {
+      const y = 33 + r * 9.5;
+      let col = x;
+      widths.forEach(w => { box(s, col, y, w, 9.5, 0, day ? "#fde7d7" : WHITE, INK, 0.2); col += w; });
+      text(s, x + 10, y + 6, day, 3.4, { anchor: "middle", weight: 600 });
+      text(s, x + 35, y + 6, date, 3.4, { anchor: "middle" });
+      text(s, x + 53, y + 6, item, 3.4);
+      text(s, x + 163, y + 6, minutes, 3.4, { anchor: "middle" });
+    });
+    mark(s, 1, 12, 37.8, 20, 37.8);
+    mark(s, 2, 12, 47.3, 72, 47.3);
+    mark(s, 3, 205, 47.3, 193, 47.3);
+  },
+  phone(s) {
+    box(s, 16, 25, 50, 112.5, 8, WHITE, INK, 0.5);
+    box(s, 18, 27, 46, 108.5, 6.5, PANEL, "none");
+    box(s, 34, 29, 14, 4, 2, INK, "none");
+    text(s, 41, 39.5, "Practice Activity", 2.7, { anchor: "middle", weight: 600 });
+    dot(s, 59, 38.5, 2.6, WHITE, ORANGE, 0.35);
+    [-1, 0, 1].forEach(i => dot(s, 59 + i * 1.1, 38.5, 0.35, ORANGE, "none"));
+    box(s, 20, 44, 42, 30, 2.5, WHITE, "none");
+    text(s, 22.5, 49, "Daily practice", 2.4, { weight: 600 });
+    text(s, 59.5, 49, "Day 100 of 365", 1.8, { anchor: "end", fill: GREY });
+    grid(s, 22.5, 52, 16, 1.9, 0.45, 100);
+    text(s, 22.5, 71.5, "Tap a day to see its total", 1.9, { fill: GREY });
+    box(s, 20, 76, 20, 15, 2.5, WHITE, "none"); box(s, 42, 76, 20, 15, 2.5, WHITE, "none");
+    text(s, 22, 81, "Today", 1.9, { fill: GREY }); text(s, 22, 87.5, "45m", 4.4, { fill: ORANGE, weight: 700 });
+    text(s, 44, 81, "Total", 1.9, { fill: GREY }); text(s, 44, 87.5, "120h", 4.4, { fill: ORANGE, weight: 700 });
+    box(s, 20, 93, 42, 11, 2.5, WHITE, "none");
+    text(s, 22, 97, "365-day activity", 1.9, { fill: GREY }); splitBar(s, 22, 99.5, 38, 1.4);
+    box(s, 20, 106, 42, 13, 2.5, WHITE, "none");
+    text(s, 22, 110, "Daily practice time", 1.9, { fill: GREY });
+    text(s, 22, 116, "15m", 2.8, { weight: 600 }); text(s, 60, 116, "3h 5m", 2.8, { weight: 600, anchor: "end" });
+    box(s, 20, 121, 42, 13, 2.5, WHITE, "none");
+    text(s, 22, 125, "Practice streaks", 1.9, { fill: GREY });
+    ["4 days", "6 days", "21 days"].forEach((v, i) => text(s, 22 + i * 14, 131, v, 2.4, { weight: 600 }));
+    mark(s, 1, 59, 27.5, 59, 36.5);
+    mark(s, 2, 9, 60, 22.5, 60);
+    mark(s, 3, 9, 83.5, 20, 83.5);
+    mark(s, 4, 9, 112, 20, 112);
+  },
+  widgets(s) {
+    const frame = (x, y, w, h) => box(s, x, y, w, h, 5, WHITE, INK, 0.45);
+    const stat = (x, y, label, value, big) => {
+      text(s, x, y, label, 1.9, { fill: GREY });
+      text(s, x, y + (big ? 5 : 4), value, big ? 4.6 : 3, { weight: 700, fill: big ? ORANGE : INK });
+    };
+    frame(10, 27, 34, 34); stat(14, 33, "Today", "45m", true);
+    el(s, "path", { d: "M36.2 31.8 c1.6 1.3 1.8 2.3 1.4 3.1 c-.4 .8 -2.4 .8 -2.8 0 c-.4 -.8 0 -1.5 .5 -2 c0 .6 .3 .9 .6 .9 c.5 -.5 .5 -1.3 .3 -2 Z", fill: ORANGE });
+    text(s, 40, 35, "4", 2.6, { anchor: "end", weight: 600 });
+    grid(s, 14, 43, 11, 2, 0.5, 72);
+    text(s, 27, 66, "small", 3, { anchor: "middle" });
+    frame(50, 27, 72, 34); stat(54, 33, "Today", "45m", true);
+    stat(54, 44, "Average / day", "1h 12m"); stat(54, 53, "Streak", "4 days");
+    grid(s, 74, 34, 17, 2.25, 0.5, 100);
+    text(s, 86, 66, "medium", 3, { anchor: "middle" });
+    frame(128, 27, 72, 78);
+    text(s, 133, 35, "Practice Activity", 3, { weight: 600 });
+    text(s, 195, 35, "Day 100 of 365", 2, { anchor: "end", fill: GREY });
+    grid(s, 133, 40, 53, 0.9, 0.28, 100); splitBar(s, 133, 51, 62, 1.6);
+    stat(133, 60, "Today", "45m", true); stat(166, 60, "Total", "120h", true);
+    stat(133, 75, "Average / day", "1h 12m"); stat(166, 75, "Streak", "4 days");
+    stat(133, 87, "Longest day", "3h 5m"); stat(166, 87, "Longest streak", "21 days");
+    text(s, 164, 110, "large", 3, { anchor: "middle" });
+    box(s, 10, 74, 112, 35, 3, INK, "none");
+    text(s, 15, 80, "Lock Screen", 2.6, { fill: WHITE });
+    text(s, 15, 90, "Today 45m", 3.4, { fill: WHITE, weight: 600 });
+    text(s, 15, 95.5, "Avg 1h 12m · 4 days", 2.6, { fill: WHITE });
+    text(s, 15, 100.5, "84 of 100 days practiced", 2.6, { fill: "#b9bcba" });
+    dot(s, 66, 93, 8, "none", "#555", 1.8);
+    el(s, "circle", { cx: 66, cy: 93, r: 8, fill: "none", stroke: ORANGE, "stroke-width": 1.8,
+      "stroke-dasharray": `${2 * Math.PI * 8 * 0.84} 100`, transform: "rotate(-90 66 93)" });
+    text(s, 66, 94.5, "4", 4.6, { fill: WHITE, anchor: "middle", weight: 700 });
+    text(s, 119, 94, "45m today · 4-day streak", 2.5, { fill: WHITE, anchor: "end" });
+    text(s, 25, 106, "rectangle", 2.2, { fill: "#b9bcba", anchor: "middle" });
+    text(s, 66, 106, "circle: share of days practiced", 2.2, { fill: "#b9bcba", anchor: "middle" });
+    text(s, 104, 106, "line", 2.2, { fill: "#b9bcba", anchor: "middle" });
+  },
+};
+
+document.querySelectorAll("svg.art").forEach(svg => art[svg.dataset.draw](svg));
+document.querySelectorAll(".page").forEach((page, index) => folio(page, index + 1));
+</script>
+</body>
+</html>

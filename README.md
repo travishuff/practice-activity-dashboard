@@ -15,6 +15,8 @@ Practice Activity is a desktop dashboard for the Mark Walker Practice Log.
 It reads the existing Google Sheets layout and displays a 365-day practice
 heatmap and summary that you refresh on demand.
 
+[**Read the user guide (PDF) →**](docs/Practice-Activity-Manual.pdf)
+
 ## Install on macOS
 
 The release artifact is a universal `.dmg` that works on Apple Silicon and Intel
