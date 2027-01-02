@@ -3,6 +3,8 @@ import test from "node:test";
 import {
   buildSheetDataFeed,
   buildSheetViewUrl,
+  fetchLatestEntryViewUrl,
+  findLatestEntryRows,
   calculateTotalHours,
   fetchPracticePayload,
   parseGvizRows,
@@ -242,4 +244,50 @@ test("Google Sheets sharing URLs open as their tab in Google Sheets", () => {
     () => buildSheetViewUrl("https://example.com/spreadsheets/d/example-sheet"),
     error => error instanceof PracticeSheetError && error.code === "invalid_source",
   );
+});
+
+// The shape of a real CSV export: blank rows between days, a repeated column
+// header, quoted cells, and empty days waiting to be filled in.
+const entryCsv = [
+  'Practice Log,,,,',
+  '"1. Start with an ""outcome""",,,,',
+  'Day,Date,Assignment,,Time Spent (mins):',
+  '1,9-7-26,,,',
+  ',1,"Hands, feet\nand more",FALSE,45',
+  ',2,,FALSE,',
+  ',,,,',
+  '',
+  'Day,Date,Assignment,,Time Spent (mins):',
+  '2,9-8-26,,,',
+  ',1,Hands,FALSE,60',
+  ',2,Reading,FALSE,15',
+  ',3,,FALSE,',
+  '999,,TOTALS,,120',
+  'Day,Date,Assignment,,Time Spent (mins):',
+  '3,,,,',
+  ',1,,FALSE,',
+].join("\r\n");
+
+test("the latest entry is the last day with practice time, by sheet row", () => {
+  assert.deepEqual(findLatestEntryRows(entryCsv), { firstRow: 10, lastRow: 12 });
+  assert.equal(findLatestEntryRows("Day,Date\r\n1,,,,\r\n,1,,FALSE,"), null);
+});
+
+test("the Practice Log link opens at the latest entry", async () => {
+  const sheet = "https://docs.google.com/spreadsheets/d/example-sheet/edit#gid=42";
+  const plain = "https://docs.google.com/spreadsheets/d/example-sheet/edit#gid=42";
+  const requested = [];
+
+  assert.equal(
+    await fetchLatestEntryViewUrl(async url => {
+      requested.push(url);
+      return new Response(entryCsv);
+    }, sheet),
+    `${plain}&range=A10:E12`,
+  );
+  assert.deepEqual(requested, [
+    "https://docs.google.com/spreadsheets/d/example-sheet/export?format=csv&gid=42",
+  ]);
+  assert.equal(await fetchLatestEntryViewUrl(async () => new Response("", { status: 401 }), sheet), plain);
+  assert.equal(await fetchLatestEntryViewUrl(async () => { throw new Error("offline"); }, sheet), plain);
 });

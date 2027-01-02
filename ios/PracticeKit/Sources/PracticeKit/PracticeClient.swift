@@ -24,6 +24,25 @@ public struct PracticePayload: Codable, Equatable, Sendable {
 
 /// Port of `fetchPracticePayload` in app/practice-sheet.ts.
 public enum PracticeClient {
+  /// Where "Go to Practice Log" leads: the latest filled-in day, or the top of
+  /// the tab when the sheet cannot be read or has no practice yet. Nil only for
+  /// a link that is not a Google Sheets URL.
+  public static func latestEntryViewURL(
+    sheetURL: String,
+    session: URLSession = .shared,
+    timeout: TimeInterval = 5
+  ) async -> URL? {
+    var rows: ClosedRange<Int>?
+    if let exportURL = try? PracticeSheet.exportURL(for: sheetURL) {
+      let request = URLRequest(url: exportURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: timeout)
+      if let (body, response) = try? await session.data(for: request),
+         (response as? HTTPURLResponse)?.statusCode == 200 {
+        rows = PracticeSheet.latestEntryRows(String(decoding: body, as: UTF8.self))
+      }
+    }
+    return try? PracticeSheet.viewURL(for: sheetURL, rows: rows)
+  }
+
   public static func fetch(
     sheetURL: String,
     session: URLSession = .shared,

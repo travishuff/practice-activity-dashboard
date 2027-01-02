@@ -26,6 +26,11 @@ Fetched as `range=A:E` through the Google Visualization (GViz) endpoint.
 A day is one header row (column A filled) followed by any number of item rows
 (column A blank). A day's minutes are the sum of column E across its item rows.
 
+**The GViz feed drops blank rows**, so a position in it is not a sheet row
+number. **Go to Practice Log** opens at the latest day with practice time, so
+it reads the CSV export instead, which keeps every row
+(`findLatestEntryRows`).
+
 ## Period formulas — canonical
 
 These are the definitions the app must implement. They are **calendar** facts.

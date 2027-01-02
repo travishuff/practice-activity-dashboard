@@ -4,6 +4,8 @@ import SwiftUI
 struct DashboardView: View {
   var model: PracticeModel
 
+  @Environment(\.openURL) private var openURL
+
   @State private var selectedDate: String?
   @State private var isChangingSheet = false
 
@@ -46,9 +48,11 @@ struct DashboardView: View {
             }
             .disabled(model.isRefreshing)
             Button("Change Practice Log", systemImage: "tablecells") { isChangingSheet = true }
-            if let sheetURL = model.sheetURL, let url = try? PracticeSheet.viewURL(for: sheetURL) {
-              Link(destination: url) {
-                Label("Go to Practice Log", systemImage: "arrow.up.forward.square")
+            if let sheetURL = model.sheetURL {
+              Button("Go to Practice Log", systemImage: "arrow.up.forward.square") {
+                Task {
+                  if let url = await PracticeClient.latestEntryViewURL(sheetURL: sheetURL) { openURL(url) }
+                }
               }
             }
             Button("Disconnect", systemImage: "xmark.circle", role: .destructive) { model.disconnect() }
