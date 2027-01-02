@@ -330,14 +330,16 @@ function splitBar(s, x, y, w, h) {
   box(s, x, y, w * 100 / 365, h, h / 2, "#fde7d7", "none");
   box(s, x, y, w * 84 / 365, h, h / 2, ORANGE, "none");
 }
-/** A line with three stops, as on the Mac's range cards. */
+/** A line with a stop per value; three match the Mac's range cards. */
 function range(s, x, y, w, values, labels, size = 3) {
   line(s, x, y, x + w, y, ORANGE, 0.5);
   values.forEach((value, i) => {
-    const px = x + (w * i) / 2, anchor = ["start", "middle", "end"][i];
-    dot(s, px, y, 1.1, i === 1 ? ORANGE : WHITE, ORANGE, 0.5);
-    text(s, px + [-1.1, 0, 1.1][i], y - 3, value, size, { anchor, weight: 500 });
-    text(s, px + [-1.1, 0, 1.1][i], y + 5, labels[i], 2.3, { anchor, fill: GREY });
+    const px = x + (w * i) / (values.length - 1);
+    const place = i === 0 ? 0 : i === values.length - 1 ? 2 : 1;
+    const anchor = ["start", "middle", "end"][place], tx = px + [-1.1, 0, 1.1][place];
+    dot(s, px, y, 1.1, place === 1 ? ORANGE : WHITE, ORANGE, 0.5);
+    text(s, tx, y - 3, value, size, { anchor, weight: 500 });
+    text(s, tx, y + 5, labels[i], 2.3, { anchor, fill: GREY });
   });
 }
 function button(s, x, y, w, label, fill = "none", color = INK, size = 2.4, h = 5) {
@@ -493,7 +495,10 @@ const art = {
       .forEach(([v, x, fill]) => text(s, x, 39, v, 10, { weight: 200, fill }));
     splitBar(s, 10, 45, 98, 4);
     text(s, 10, 55, "practiced", 2.6); text(s, 30, 55, "off", 2.6); text(s, 108, 55, "remaining", 2.6, { anchor: "end" });
-    range(s, 114, 42, 84, ["15m", "1h 12m", "3h 5m"], ["shortest", "average", "longest"], 5);
+    // The average counts days off and the range does not, so it stays off the line.
+    range(s, 114, 36, 84, ["15m", "3h 5m"], ["shortest", "longest"], 5);
+    text(s, 113, 54, "1h 12m", 8, { weight: 200, fill: ORANGE });
+    text(s, 147, 54, "average a day, across all 100 days", 2.8, { fill: GREY });
     text(s, 10, 136, "120 h", 12, { weight: 200 });
     range(s, 114, 132, 84, ["1 day", "6 days", "21 days"], ["shortest", "average", "longest"], 4);
     line(s, 10, 103, 200, 103, "#c9cbc9", 0.2);
