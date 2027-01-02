@@ -376,7 +376,11 @@ port of `app/practice-sheet.ts` and `app/practice-metrics.ts`.
 
 ## Known open issues
 
-None currently. Add new findings here rather than letting them live only in a
-pull request description.
+- **Go to Practice Log opens at the top of the sheet in iPhone Safari.**
+  Google's mobile web page ignores the `range` in the link. The Google Sheets
+  app honors it, and so do desktop browsers. The `htmlview` page scrolled to the
+  rows in Safari, but it is view-only, so it was not used.
 
-Everything raised by the review that produced this file has been resolved.
+Add new findings here rather than letting them live only in a pull request
+description. Everything raised by the review that produced this file has been
+resolved.

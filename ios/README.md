@@ -94,5 +94,8 @@ desktop app.
   `project.yml`, and the App Group in `project.yml` and
   `PracticeKit/Sources/PracticeKit/PracticeStore.swift`, to a prefix of your
   own, then run `pnpm ios:project` again.
+- **Go to Practice Log:** install the Google Sheets app to have the sheet open
+  at your latest logged day. Without it, the link opens in Safari, which shows
+  the top of the sheet.
 - **Widget freshness:** iOS decides when the widget refreshes. Open the app or
   pull down to refresh, and the widget updates right away.
