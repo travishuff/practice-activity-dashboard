@@ -26,6 +26,11 @@ Fetched as `range=A:E` through the Google Visualization (GViz) endpoint.
 A day is one header row (column A filled) followed by any number of item rows
 (column A blank). A day's minutes are the sum of column E across its item rows.
 
+**The GViz feed drops blank rows**, so a position in it is not a sheet row
+number. **Go to Practice Log** opens at the latest day with practice time, so
+it reads the CSV export instead, which keeps every row
+(`findLatestEntryRows`).
+
 ## Period formulas — canonical
 
 These are the definitions the app must implement. They are **calendar** facts.
@@ -371,7 +376,11 @@ port of `app/practice-sheet.ts` and `app/practice-metrics.ts`.
 
 ## Known open issues
 
-None currently. Add new findings here rather than letting them live only in a
-pull request description.
+- **Go to Practice Log opens at the top of the sheet in iPhone Safari.**
+  Google's mobile web page ignores the `range` in the link. The Google Sheets
+  app honors it, and so do desktop browsers. The `htmlview` page scrolled to the
+  rows in Safari, but it is view-only, so it was not used.
 
-Everything raised by the review that produced this file has been resolved.
+Add new findings here rather than letting them live only in a pull request
+description. Everything raised by the review that produced this file has been
+resolved.

@@ -70,6 +70,12 @@ previous sheet is never used for a new one.
 Use **Refresh** above the heatmap whenever you want to load the latest changes
 from Google Sheets. The dashboard does not refresh automatically.
 
+**Go to Practice Log** opens the sheet in your browser at the latest day that has
+minutes entered, with that day selected. The app reads the sheet when you click,
+so it finds entries you have not refreshed yet, and it can take a second or two.
+If it cannot read the sheet, or nothing has been logged, the sheet opens at the
+top.
+
 ## What the dashboard shows
 
 The Practice Log covers a 365-day period beginning at day 1 of the sheet. Every
@@ -245,6 +251,10 @@ open ios/PracticeActivity.xcodeproj
 Pick an iPhone simulator and press Run, then paste the Practice Log link into
 the app.
 
+**Go to Practice Log** works as it does on the desktop when the link opens in the
+Google Sheets app. In Safari, Google's mobile page shows the top of the sheet
+instead.
+
 To install on your own iPhone, set your Apple Developer team once. The
 step-by-step version, including iPhone setup and adding the widgets, is in
 [`ios/README.md`](ios/README.md).
@@ -342,7 +352,8 @@ Renderer — sandboxed:
 
 Shared by both:
 
-- `app/practice-sheet.ts`: Google GViz parsing and Practice Log validation
+- `app/practice-sheet.ts`: Google GViz parsing, Practice Log validation, and
+  where **Go to Practice Log** opens
 - `app/electron-api.ts`: the typed IPC contract and payload validation
 - `app/practice-data.ts`: the practice-day shape and the period length
 - `app/user-name.ts`: name normalization and the window title

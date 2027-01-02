@@ -1,7 +1,7 @@
 import type { PracticeResult, SetupStatus } from "../app/electron-api";
 import {
   buildSheetDataFeed,
-  buildSheetViewUrl,
+  fetchLatestEntryViewUrl,
   fetchPracticePayload,
   PracticeSheetError,
 } from "../app/practice-sheet";
@@ -60,7 +60,7 @@ export async function getSetupStatus(): Promise<SetupStatus> {
 
 export async function practiceLogViewUrl(): Promise<string | null> {
   const settings = await resolveSettings();
-  return settings ? buildSheetViewUrl(settings.sheetUrl) : null;
+  return settings ? fetchLatestEntryViewUrl(fetch, settings.sheetUrl) : null;
 }
 
 export async function configurePracticeLog(

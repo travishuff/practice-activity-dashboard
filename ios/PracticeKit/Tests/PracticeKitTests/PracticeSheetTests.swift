@@ -142,6 +142,39 @@ struct PracticeSheetTests {
     }
   }
 
+  @Test func latestEntryIsTheLastDayWithPracticeTime() throws {
+    let csv = [
+      "Practice Log,,,,",
+      #""1. Start with an ""outcome""",,,,"#,
+      "Day,Date,Assignment,,Time Spent (mins):",
+      "1,9-7-26,,,",
+      ",1,\"Hands, feet\nand more\",FALSE,45",
+      ",2,,FALSE,",
+      ",,,,",
+      "",
+      "Day,Date,Assignment,,Time Spent (mins):",
+      "2,9-8-26,,,",
+      ",1,Hands,FALSE,60",
+      ",2,Reading,FALSE,15",
+      ",3,,FALSE,",
+      "999,,TOTALS,,120",
+      "Day,Date,Assignment,,Time Spent (mins):",
+      "3,,,,",
+      ",1,,FALSE,",
+    ].joined(separator: "\r\n")
+    #expect(PracticeSheet.latestEntryRows(csv) == 10...12)
+    #expect(PracticeSheet.latestEntryRows("Day,Date\r\n1,,,,\r\n,1,,FALSE,") == nil)
+
+    let sheet = "https://docs.google.com/spreadsheets/d/example-sheet/edit#gid=42"
+    #expect(
+      try PracticeSheet.viewURL(for: sheet, rows: 10...12).absoluteString == "\(sheet)&range=A10:E12"
+    )
+    #expect(
+      try PracticeSheet.exportURL(for: sheet).absoluteString
+        == "https://docs.google.com/spreadsheets/d/example-sheet/export?format=csv&gid=42"
+    )
+  }
+
   @Test func displayedDatesAreReadWhenTheRawValueIsMissing() {
     #expect(PracticeSheet.parseDate(SheetCell(f: "1/3/2026")) == "2026-01-03")
     #expect(PracticeSheet.parseDate(SheetCell(f: "9-7-25")) == "2025-09-07")

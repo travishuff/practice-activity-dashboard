@@ -215,14 +215,99 @@ export function buildSheetDataFeed(sheetUrl: string) {
   return `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:json&gid=${gid}&range=A:E`;
 }
 
+/** A block of rows in the sheet, numbered from 1 as Google Sheets does. */
+export type SheetRowRange = { firstRow: number; lastRow: number };
+
 /**
  * The Practice Log's tab in Google Sheets, rebuilt from its parts rather than
  * opened as saved, so only a docs.google.com https URL ever reaches the
- * browser.
+ * browser. Given rows, the sheet opens scrolled to them with them selected.
  */
-export function buildSheetViewUrl(sheetUrl: string) {
+export function buildSheetViewUrl(sheetUrl: string, rows?: SheetRowRange | null) {
   const { id, gid } = parseSheetUrl(sheetUrl);
-  return `https://docs.google.com/spreadsheets/d/${id}/edit#gid=${gid}`;
+  const range = rows ? `&range=A${rows.firstRow}:E${rows.lastRow}` : "";
+  return `https://docs.google.com/spreadsheets/d/${id}/edit#gid=${gid}${range}`;
+}
+
+export function buildSheetExportUrl(sheetUrl: string) {
+  const { id, gid } = parseSheetUrl(sheetUrl);
+  return `https://docs.google.com/spreadsheets/d/${id}/export?format=csv&gid=${gid}`;
+}
+
+/** Splits CSV into rows of cells. A quoted cell may hold commas and newlines. */
+function parseCsvRows(text: string) {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let value = "";
+  let quoted = false;
+
+  for (let index = 0; index < text.length; index += 1) {
+    const char = text[index];
+    if (quoted) {
+      if (char !== '"') value += char;
+      else if (text[index + 1] === '"') {
+        value += '"';
+        index += 1;
+      } else quoted = false;
+    } else if (char === '"') quoted = true;
+    else if (char === ",") {
+      row.push(value);
+      value = "";
+    } else if (char === "\n") {
+      rows.push([...row, value]);
+      row = [];
+      value = "";
+    } else if (char !== "\r") value += char;
+  }
+
+  if (value || row.length) rows.push([...row, value]);
+  return rows;
+}
+
+/**
+ * The rows of the latest day with practice time: its header row through its
+ * last row with minutes. This reads the CSV export because the GViz feed drops
+ * blank rows, so positions in it are not sheet row numbers.
+ */
+export function findLatestEntryRows(csv: string): SheetRowRange | null {
+  let header: { day: number; row: number } | null = null;
+  let latest: (SheetRowRange & { day: number }) | null = null;
+
+  for (const [index, cells] of parseCsvRows(csv).entries()) {
+    const dayColumn = cellNumber({ v: cells[0] });
+    if (dayColumn !== null) {
+      if (isDayNumber(dayColumn)) header = { day: dayColumn, row: index + 1 };
+      continue;
+    }
+    if (header && Number(cells[4]) > 0 && (!latest || header.day >= latest.day)) {
+      latest = { day: header.day, firstRow: header.row, lastRow: index + 1 };
+    }
+  }
+
+  return latest && { firstRow: latest.firstRow, lastRow: latest.lastRow };
+}
+
+/**
+ * Where "Go to Practice Log" leads: the latest filled-in day, or the top of
+ * the tab when the sheet cannot be read or has no practice yet.
+ */
+export async function fetchLatestEntryViewUrl(
+  fetcher: typeof fetch,
+  sheetUrl: string,
+  timeoutMs = 5_000,
+) {
+  try {
+    const response = await fetcher(buildSheetExportUrl(sheetUrl), {
+      cache: "no-store",
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (response.ok) {
+      return buildSheetViewUrl(sheetUrl, findLatestEntryRows(await response.text()));
+    }
+  } catch {
+    // Offline or slow: still open the sheet.
+  }
+  return buildSheetViewUrl(sheetUrl);
 }
 
 export async function fetchPracticePayload(

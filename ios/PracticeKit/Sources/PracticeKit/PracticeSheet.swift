@@ -287,16 +287,98 @@ public enum PracticeSheet {
   /// The Practice Log's tab in Google Sheets, rebuilt from its parts rather
   /// than opened as saved, so only a docs.google.com https URL is opened.
   /// Port of `buildSheetViewUrl`.
-  public static func viewURL(for sheetURL: String) throws -> URL {
+  public static func viewURL(for sheetURL: String, rows: ClosedRange<Int>? = nil) throws -> URL {
     let (id, gid) = try sheetParts(of: sheetURL)
     var view = URLComponents()
     view.scheme = "https"
     view.host = "docs.google.com"
     view.path = "/spreadsheets/d/\(id)/edit"
-    view.fragment = "gid=\(gid)"
+    let range = rows.map { "&range=A\($0.lowerBound):E\($0.upperBound)" } ?? ""
+    view.fragment = "gid=\(gid)\(range)"
     guard let result = view.url else {
       throw PracticeSheetError(.invalidSource, "Enter a valid Google Sheets sharing URL")
     }
     return result
+  }
+
+  public static func exportURL(for sheetURL: String) throws -> URL {
+    let (id, gid) = try sheetParts(of: sheetURL)
+    var export = URLComponents()
+    export.scheme = "https"
+    export.host = "docs.google.com"
+    export.path = "/spreadsheets/d/\(id)/export"
+    export.queryItems = [
+      URLQueryItem(name: "format", value: "csv"),
+      URLQueryItem(name: "gid", value: gid),
+    ]
+    guard let result = export.url else {
+      throw PracticeSheetError(.invalidSource, "Enter a valid Google Sheets sharing URL")
+    }
+    return result
+  }
+
+  /// Splits CSV into rows of cells. A quoted cell may hold commas and newlines.
+  static func parseCsvRows(_ text: String) -> [[String]] {
+    var rows: [[String]] = []
+    var row: [String] = []
+    var value = String.UnicodeScalarView()
+    var quoted = false
+    // Scalars, not Characters: Swift reads "\r\n" as a single Character.
+    var scalars = text.unicodeScalars.makeIterator()
+    var pending = scalars.next()
+
+    while let scalar = pending {
+      pending = scalars.next()
+      if quoted {
+        if scalar != "\"" {
+          value.append(scalar)
+        } else if pending == "\"" {
+          value.append(scalar)
+          pending = scalars.next()
+        } else {
+          quoted = false
+        }
+        continue
+      }
+      switch scalar {
+      case "\"": quoted = true
+      case ",":
+        row.append(String(value))
+        value = .init()
+      case "\n":
+        rows.append(row + [String(value)])
+        row = []
+        value = .init()
+      case "\r": break
+      default: value.append(scalar)
+      }
+    }
+
+    if !value.isEmpty || !row.isEmpty { rows.append(row + [String(value)]) }
+    return rows
+  }
+
+  /// The rows of the latest day with practice time: its header row through its
+  /// last row with minutes. Port of `findLatestEntryRows`, which explains why
+  /// it reads the CSV export rather than the GViz feed.
+  public static func latestEntryRows(_ csv: String) -> ClosedRange<Int>? {
+    var header: (day: Int, row: Int)?
+    var latest: (day: Int, rows: ClosedRange<Int>)?
+
+    for (index, cells) in parseCsvRows(csv).enumerated() {
+      let column = { (position: Int) in
+        cellNumber(position < cells.count ? SheetCell(v: .string(cells[position])) : nil)
+      }
+      if let dayColumn = column(0) {
+        if isDayNumber(dayColumn) { header = (Int(dayColumn), index + 1) }
+        continue
+      }
+      guard let header, let minutes = column(4), minutes > 0 else { continue }
+      if latest.map({ header.day >= $0.day }) ?? true {
+        latest = (header.day, header.row...(index + 1))
+      }
+    }
+
+    return latest?.rows
   }
 }
