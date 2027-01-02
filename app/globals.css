@@ -664,7 +664,6 @@ button:disabled {
 }
 
 .range-chart {
-  margin-top: auto;
   padding-top: 25px;
 }
 
@@ -724,10 +723,15 @@ button:disabled {
   background: var(--accent);
 }
 
-.range-title-note {
-  font-size: 11px;
-  letter-spacing: normal;
-  text-transform: lowercase;
+.range-note {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.range-note b {
+  color: var(--ink);
 }
 
 .range-card {

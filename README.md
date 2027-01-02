@@ -91,7 +91,7 @@ calendar rather than by whether the sheet has a row for it:
 
 The three always add up to 365.
 
-**Daily practice range** shows the shortest and longest of your practice days,
+**Daily practice time** shows the shortest and longest of your practice days,
 and states the average separately because the two are measured over different
 sets: the average spans every day since you started, including days off, so it
 usually sits below the shortest practice day. The card spells out both

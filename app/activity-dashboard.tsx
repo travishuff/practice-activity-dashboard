@@ -197,8 +197,13 @@ export default function ActivityDashboard({
           <div className="split-legend"><small><i className="practiced" />Practice days</small><small><i className="off" />Days off</small><small><i className="future-segment" />Remaining</small><small>365 total</small></div>
         </article>
         <article className="range-card">
-            <span>Daily practice time <small className="range-title-note">(including 0 minutes for days off)</small></span>
-            <RangeChart values={[view.summary.daily.minimum, view.summary.daily.average, view.summary.daily.maximum]} format={durationText} renderValue={value => <DurationValue minutes={value} responsiveUnits />} labels={["Shortest", "Average", "Longest"]} />
+            <span>Daily practice time</span>
+            {/* The average spans every elapsed day and the range only practice
+                days, so it is not a point on the range (see AGENTS.md). */}
+            <RangeChart values={[view.summary.daily.minimum, view.summary.daily.maximum]} format={durationText} renderValue={value => <DurationValue minutes={value} responsiveUnits />} labels={["Shortest", "Longest"]} />
+            <p className="range-note">
+              Average <b>{durationText(view.summary.daily.average)}</b> a day across all {dayText(view.summary.elapsedDays)} so far, including days off. Shortest and longest cover the {dayText(view.summary.practiceDays)} you practiced.
+            </p>
           </article>
         <article className="range-card">
             <span>Practice streaks</span>
