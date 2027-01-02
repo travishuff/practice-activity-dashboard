@@ -288,6 +288,19 @@ port of `app/practice-sheet.ts` and `app/practice-metrics.ts`.
   `tests/parity.test.mjs` forces you to regenerate. `package.yml` skips
   changes confined to `ios/`, which cannot affect the Mac app.
 
+## User guide
+
+[`docs/manual.html`](docs/manual.html) is the source of
+[`docs/Practice-Activity-Manual.pdf`](docs/Practice-Activity-Manual.pdf), and
+both are committed. A change to what a user sees belongs in it. Its drawings are
+made by the script at the end of the file, with made-up practice numbers; keep
+real sheet data and links out. Rebuild the PDF from the repository root, then
+look through every page, since nothing wraps or reflows the drawings:
+
+```bash
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --no-pdf-header-footer --print-to-pdf="$PWD/docs/Practice-Activity-Manual.pdf" "file://$PWD/docs/manual.html"
+```
+
 ## Conventions
 
 - **The React rule sets are scoped to renderer files under `app/**`** in
